@@ -8,7 +8,8 @@ Um horóscopo diário pessoal que funciona como app de celular. Tudo é grátis 
 | --- | --- |
 | `index.html` | O app inteiro: telas, cores e textos |
 | `transitos.py` | Calcula o céu do dia, a dica e o mês, e grava no `index.html` |
-| `texto_semana.py` | Monta os dois parágrafos da "energia da semana" com frases prontas |
+| `texto_semana.py` | Monta a "energia da semana" com frases prontas |
+| `textos.py` | As leituras profundas: planetas, Lua, casas e perguntas |
 | `notificar.py` | Envia o lembrete diário, se você ligar |
 | `manifest.webmanifest`, `icons/` | Nome, cores e ícone do app instalado |
 | `sw.js` | Faz o app abrir sem internet |
@@ -37,6 +38,8 @@ O código é como uma senha: nunca cole em um arquivo do repositório.
 ## Mudar os textos
 
 - Manchetes, "Faça" e "Evite": listas dentro de `transitos.py` (procure por `M_FLUI` e `LUA_FACA`).
+- Leituras completas: `textos.py`.
 - Texto da semana: listas no começo de `texto_semana.py`.
+- Textos do mapa natal: procure por `FUNDO` no `index.html`.
 
 Fontes: Cormorant Garamond, Nunito Sans e Noto Sans Symbols (licença SIL Open Font License).

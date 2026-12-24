@@ -5,12 +5,14 @@ Uso: python3 transitos.py [AAAA-MM-DD]   (padrão: hoje, no fuso UTC-4)
 Requer: pip install astronomy-engine
 Escreve o bloco entre /*TR-INICIO*/ e /*TR-FIM*/ em index.html (mesma pasta).
 """
-import sys, json, math, datetime as dt, pathlib
+import sys, json, math, re, datetime as dt, pathlib
 import astronomy as a
+import textos as X
 
 HERE = pathlib.Path(__file__).parent
 TZ = dt.timezone(dt.timedelta(hours=-4))
 SIG = ['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes']
+MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
 ASC_SIGN = 2  # Gêmeos
 PCUSP = [76+53/60, 104+8/60, 132+23/60, 163+15/60, 195+55/60, 227+36/60, 256+53/60, 284+8/60, 312+23/60, 343+15/60, 15+55/60, 47+36/60]
 
@@ -180,7 +182,7 @@ def main():
             if e['exato'] and sd in e['exato']:
                 ev.append(dict(k=e['a'], tp=e['tp'], np=e['np'], ti=f"{e['tn']} {e['an']} {e['nn']} (exato)", t=e['txt'] + ' ' + e['casa_txt'], big=e['tp'] in ('jup','sat','ura','net','plu')))
         for e in ingress:
-            if e['data'] == sd: ev.append(dict(k='sig', ti=f"{e['tn']} muda de signo", t=e['txt']))
+            if e['data'] == sd: ev.append(dict(k='sig', ti=f"{e['tn']} entra em {e['sig']}", t=X.ingresso(e['tp'], e['ws'])))
         for e in phases:
             if e['data'] == sd: ev.append(dict(k='fase', ti=e['tipo'], t=e['txt'] + f" (às {e['hora']})"))
         ws = ws_house(mn)
@@ -231,12 +233,18 @@ def main():
     exatos = [e for e in fast if str(today) in (e['exato'] or [])]
     perto = [e for e in fast if e['orbe'] <= 0.6]
     if exatos or (perto and not LUA_CONTATO):
-        ev = (exatos or perto)[0]; manchete = banco(ev['a'])[ev['np']]; base = f"{ev['tn']} {ev['an']} {ev['nn']}"
+        ev = (exatos or perto)[0]; manchete = banco(ev['a'])[ev['np']]; base = f"{ev['tn']} {ev['an']} {ev['nn']}"; dia_p = X.TRANSITO[ev['tp']][X.tom(ev['a'])] + ' ' + X.PONTO[ev['np']]
     elif LUA_CONTATO:
-        ev = LUA_CONTATO[0]; manchete = banco(ev['a'])[ev['np']]; base = ev['ti']
+        ev = LUA_CONTATO[0]; manchete = banco(ev['a'])[ev['np']]; base = ev['ti']; dia_p = X.LUA_TOCA[ev['np']] + ' ' + X.PONTO[ev['np']] + ' ' + X.LUA_TOM[ev['a']]
     else:
-        manchete = M_LUA[moon_ws]; base = f"Lua na sua casa {moon_ws}"
-    dica = dict(manchete=manchete, faca=faca[:3], evite=evite[:3], base=base)
+        manchete = M_LUA[moon_ws]; base = f"Lua na sua casa {moon_ws}"; dia_p = X.LUA_CASA[moon_ws-1]; ev = None
+    lento = next((e for e in longos if not (ev and e['np'] == ev['np'])), None)
+    AQUI = {'conj':'em conjunção com','sext':'em sextil com','quad':'em quadratura com','trig':'em trígono com','opos':'em oposição a'}
+    SEU = lambda k: ('a sua ' if k in ('lua','ven') else 'o seu ') + NATAL[k][0]
+    com = lambda asp, k: (AQUI[asp] + ' ' + SEU(k)).replace(' a a sua',' à sua').replace(' a o seu',' ao seu')
+    fundo = (f"Por trás do dia, há um movimento mais lento: {lento['tn']} {com(lento['a'], lento['np'])}. " + X.TRANSITO[lento['tp']][X.tom(lento['a'])]) if lento else 'Por trás do dia, nenhum planeta lento está pressionando o seu mapa. O que você sente hoje tende a passar com a Lua.'
+    perg = X.PERGUNTA[ev['np']][1 if X.tom(ev['a']) == 'tenso' else 0] if ev else X.PERGUNTA['lua'][0]
+    dica = dict(manchete=manchete, faca=faca[:3], evite=evite[:3], base=base, leitura=[dia_p, fundo], perg=perg)
 
     # ---- o mês (hoje + 30 dias) ----
     lim = str(today + dt.timedelta(days=30))
@@ -246,9 +254,9 @@ def main():
             if str(today) <= x <= lim and e['tp'] != 'lua':
                 mes.append(dict(data=x, tipo='asp', a=e['a'], tp=e['tp'], np=e['np'], ti=f"{e['tn']} {e['an']} {e['nn']}", t=e['txt'], lento=e['tp'] in ('jup','sat','ura','net','plu')))
     for e in ingress:
-        if e['data'] <= lim: mes.append(dict(data=e['data'], tipo='sig', ti=f"{e['tn']} entra em {e['sig']}", t=e['txt']))
+        if e['data'] <= lim: mes.append(dict(data=e['data'], tipo='sig', tp=e['tp'], ws=e['ws'], ti=f"{e['tn']} entra em {e['sig']}", t=e['txt']))
     for e in phases:
-        if str(today) <= e['data'] <= lim: mes.append(dict(data=e['data'], tipo='fase', ti=f"{e['tipo']} em {e['pos'].split(' ',1)[1]}", t=e['txt']))
+        if str(today) <= e['data'] <= lim: mes.append(dict(data=e['data'], tipo='fase', ws=e['ws'], ti=f"{e['tipo']} em {e['pos'].split(' ',1)[1]}", t=e['txt']))
     mes.sort(key=lambda e: e['data'])
     areas = {}
     for e in mes:
@@ -256,8 +264,44 @@ def main():
             np_ = [x for x in events if f"{x['tn']} {x['an']} {x['nn']}" == e['ti']][0]['np']
             areas[np_] = areas.get(np_, 0) + 1
     foco = [NATAL[k][0] for k, _ in sorted(areas.items(), key=lambda kv: -kv[1])[:3]]
-    moon = dict(pos=lm['pos'], ws=lm['ws'], pl=lm['pl'], txt=f"Hoje a Lua passa por {SIG[int(lm['lon']//30)]}, a sua casa {lm['ws']}: o clima emocional do dia gira em torno de {HOUSE[lm['ws']-1]}.")
-    out = dict(gerado=str(today), agora=now, ativos=active[:10], proximos=upcoming, entradas=sorted(ingress, key=lambda e: e['data'])[:10], fases=phases, lua=moon, semana=week, longos=longos, dica=dica, mes=mes, mes_foco=foco)
+    sig_l = SIG[int(lm['lon']//30)]
+    elong = (lm['lon'] - now['sol']['lon']) % 360
+    moon = dict(pos=lm['pos'], ws=lm['ws'], pl=lm['pl'], sig=sig_l, txt=[X.LUA_SIGNO[sig_l], X.LUA_CASA[lm['ws']-1], X.fase(elong)[1]])
+    # leituras completas: uma por combinação planeta-aspecto-ponto, usada em todas as telas
+    leituras = {}
+    casa_de = {}
+    for e in events: casa_de[(e['tp'], e['a'], e['np'])] = int(re.search(r'casa (\d+)', e['casa_txt'])[1])
+    def ler(tp, asp, np):
+        k = f'{tp}-{asp}-{np}'
+        if k not in leituras: leituras[k] = X.leitura(tp, asp, np, casa_de[(tp, asp, np)])
+    for e in active[:10] + longos: ler(e['tp'], e['a'], e['np'])
+    for e in mes:
+        if e['tipo'] == 'asp': ler(e['tp'], e['a'], e['np'])
+    for d in week:
+        d['lua_txt'] = X.LUA_SIGNO[d['sig']] + ' ' + X.LUA_CASA[d['ws']-1]
+        for e in d['ev']:
+            if e.get('tp'): ler(e['tp'], e['k'], e['np']); e['t'] = ''
+            elif e['k'] == 'lua' and e.get('np'): e['t'] = X.LUA_TOCA[e['np']]
+    # texto do mês
+    e_lista = lambda xs: xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' e ' + xs[-1]
+    dia_mes = lambda x: f"{int(x[8:])} de {MESES[int(x[5:7])-1]}"
+    mt = []
+    top = [k for k, _ in sorted(areas.items(), key=lambda kv: -kv[1])[:2]]
+    if top: mt.append(f"O ponto mais tocado do mês é {SEU(top[0])}. {X.PONTO[top[0]]}" + (f" Logo depois vem {SEU(top[1])}. {X.PONTO[top[1]]}" if len(top) > 1 else ''))
+    lun = [f"No dia {dia_mes(f['data'])}, a {f['tipo']} em {f['pos'].split(' ', 1)[1]} " + (f"abre espaço para {X.NOVA[f['ws']-1]}. Plante uma intenção simples e deixe que ela cresça no próprio tempo." if f['tipo'] == 'Lua nova' else f"traz à luz {X.CHEIA[f['ws']-1]}. Algo chega ao ponto alto, e fica mais fácil ver o que continua e o que se encerra.") for f in phases if str(today) <= f['data'] <= lim]
+    if lun: mt.append(' '.join(lun))
+    vistos, ls = set(), []
+    for e in longos:
+        if e['tp'] not in vistos and len(ls) < 2: vistos.add(e['tp']); ls.append(f"{e['tn']} está {com(e['a'], e['np'])}. {X.TRANSITO[e['tp']][X.tom(e['a'])]} {X.COMO[e['tp']][X.tom(e['a'])]}")
+    if ls: mt.append('O tom de fundo vem dos planetas lentos. ' + ' '.join(ls))
+    for e in mes:
+        if e['tipo'] == 'sig': e['t'] = X.ingresso(e['tp'], e['ws'])
+        elif e['tipo'] == 'fase': e['t'] = (f"Bom momento para cultivar {X.NOVA[e['ws']-1]}." if 'nova' in e['ti'] else f"Vem à luz {X.CHEIA[e['ws']-1]}.")
+        else: e.pop('t', None)
+    upcoming = [dict(e) for e in upcoming]
+    for e in active + upcoming:
+        for k in ('txt', 'casa_txt'): e.pop(k, None)
+    out = dict(gerado=str(today), agora=now, ativos=active[:10], proximos=upcoming, entradas=sorted(ingress, key=lambda e: e['data'])[:10], fases=phases, lua=moon, semana=week, longos=longos, dica=dica, mes=mes, mes_txt=mt, leituras=leituras, mes_foco=foco)
     js = '/*TR-INICIO*/const TR=' + json.dumps(out, ensure_ascii=False) + ';/*TR-FIM*/'
     p = HERE / 'index.html'; h = p.read_text(encoding='utf-8')
     i, j = h.index('/*TR-INICIO*/'), h.index('/*TR-FIM*/') + len('/*TR-FIM*/')
