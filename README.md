@@ -14,11 +14,10 @@ Um horóscopo diário pessoal que funciona como app de celular. Tudo é grátis 
 | `sw.js` | Faz o app abrir sem internet |
 | `.github/workflows/diario.yml` | O "robô" que atualiza tudo às 7h40 (UTC−4) |
 
-## Publicar pela primeira vez
+## O site
 
-1. **Settings → General → Danger Zone → Change visibility → Public.** O site grátis só funciona com repositório público.
-2. **Settings → Pages → Source → GitHub Actions.**
-3. **Actions → Atualizar o céu do dia → Run workflow.** Em uns dois minutos o site está no ar.
+O app está em https://silviarafaela.github.io/astrology/ e se atualiza sozinho.
+Para atualizar na hora: **Actions → Atualizar o céu do dia → Run workflow**.
 
 ## Instalar no celular
 
