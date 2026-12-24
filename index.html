@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EBD7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Astrology">
+<title>Astrology</title>
+<meta name="description" content="Horóscopo diário pessoal, semana, mês e mapa natal.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 500;font-display:swap;src:url(fonts/cormorant-italico.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/cormorant.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/nunito.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Symbols';font-display:block;src:url(fonts/simbolos.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Symbols 2';font-display:block;src:url(fonts/simbolos2.woff2) format('woff2')}
+:root{color-scheme:light;--bg:#F5EBD7;--bg2:#F2E6C9;--line:#D2BD93;--ink:#2E2418;--soft:#765548;--dim:#7A6650;--acc:#B85C38;--gold:#9A6B1F;
+--fogo:#B85C38;--terra:#6F8F72;--ar:#B0812A;--agua:#4F7C7A;
+--conj:#9A6B1F;--opos:#A8452E;--quad:#D08A3A;--trig:#4F7C7A;--sext:#7A8450}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) radial-gradient(1200px 700px at 70% -10%,#EBDCC0 0,transparent 60%) no-repeat}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:-1}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(42px,6.5vw,60px);color:#B85C38}
+h2{color:#4F6B52;font-size:clamp(30px,4vw,40px);margin-bottom:6px}
+h3{font-size:20px}
+a{color:var(--gold)}
+p{margin:.4em 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{padding:28px 0 8px}
+.sub{color:var(--soft);max-width:70ch}
+.big3{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip,.big3 button{font:inherit;font-size:15px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true],.big3 button:hover{background:var(--acc);color:#FBF5E8;border-color:var(--acc)}
+button:focus-visible,a:focus-visible,path:focus-visible,g:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px 0;position:static}
+nav.scroll a{flex:none;color:var(--soft);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+nav.scroll a:hover{background:var(--bg2);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:#F5EBD7ee;backdrop-filter:blur(6px)}}
+.scroll{overflow-x:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start;padding:10px 0 30px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{position:relative}
+#wheel{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}
+.toggle{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toggle span{color:var(--soft);font-size:15px}
+.panel{background:linear-gradient(160deg,#F2E6C9,#E2E3C6);border:1px solid var(--line);border-radius:18px;padding:22px;position:sticky;top:70px}
+@media(max-width:860px){.panel{position:static}}
+.panel .kind{color:var(--acc);font-size:14px;font-weight:700}
+.panel h3{font-size:28px;margin:4px 0 8px}
+.panel .pos{color:var(--gold);font-weight:600}
+.panel ul{padding-left:1.1em;margin:.5em 0}
+.panel .rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.panel .rel button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.panel .rel button:hover{border-color:var(--acc)}
+.note{font-size:14px;color:var(--soft);border-left:3px solid var(--acc);padding:4px 0 4px 10px;margin:10px 0}
+section{padding:34px 0;border-top:1px solid #DCC9A3}
+.lead{color:var(--soft);max-width:72ch;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #DCC9A3}
+th{color:var(--soft);font-weight:600;font-size:14px}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:#EFE3CA}
+td.g{font-family:"Noto Sans Symbols 2","Noto Sans Symbols",sans-serif;color:var(--gold);width:2em}
+.hl{color:var(--acc);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.asps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.asp{text-align:left;font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.asp:hover,.asp.sel{border-color:var(--acc)}
+.asp b{display:block;font-size:16px}
+.asp small{color:var(--soft);font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.bal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.bars .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center;margin:10px 0}
+.bars .track{height:26px;background:#E3D3AF;border-radius:8px;overflow:hidden}
+.bars .fill{height:100%;border-radius:8px}
+.bars .who{grid-column:2/4;font-size:14px;color:var(--soft);margin-top:-6px}
+.bars .n{font-weight:700;font-size:18px;text-align:right}
+.weeks{display:grid;gap:14px}
+.week{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
+.week .num{font-family:"Cormorant Garamond",serif;font-size:48px;line-height:1;color:#6F8F72}
+.week ul{margin:.3em 0;padding-left:1.1em}
+.week li{margin:3px 0}
+.week .act{background:#E6D6B3;border-radius:10px;padding:10px 12px;margin-top:8px}
+.week .tag{font-size:13px;color:var(--dim)}
+.map{font-size:14px;color:var(--soft);margin-top:6px}
+.final{margin-top:16px;background:var(--acc);color:#FBF5E8;border-radius:16px;padding:18px}
+.final h3{color:#FBF5E8}
+.notes{display:grid;gap:10px}
+.notecard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.notecard .meta{font-size:14px;color:var(--dim)}
+textarea{width:100%;min-height:120px;font:16px/1.5 "Nunito Sans",sans-serif;background:#E6D6B3;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+.studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.res{columns:2 280px;gap:26px}
+.res li{margin:4px 0;break-inside:avoid}
+
+.views{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+.views a{font-size:16px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 18px;min-height:44px}
+.views a[aria-current=page]{background:var(--acc);color:#FBF5E8;border-color:var(--acc)}
+.horo-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:center;padding:18px 0 26px}
+@media(max-width:860px){.horo-top{grid-template-columns:minmax(0,1fr)}}
+#skyw{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.moon{background:linear-gradient(160deg,#F2E6C9,#E2E3C6);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:12px}
+.moon .big{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,3vw,30px);line-height:1.15;margin:4px 0 8px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tcard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tcard h3{font-size:19px;margin-bottom:4px}
+.tcard .meta{font-size:14px;color:var(--soft);margin-bottom:6px}
+.tcard .bar{height:6px;background:#E6D6B3;border-radius:6px;overflow:hidden;margin:8px 0}
+.tcard .bar i{display:block;height:100%;border-radius:6px}
+.tag{font-size:14px;color:var(--dim)}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid #DCC9A3}
+.tl .d{font-weight:700;color:var(--gold)}
+.tl .k{font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+.semtxt p{font-size:17px;line-height:1.65;max-width:70ch;margin:0 0 14px}
+.semtxt p:first-child::first-line{color:var(--gold)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.tabbar{display:none}
+nav.scroll{scrollbar-width:none}nav.scroll::-webkit-scrollbar{display:none}
+@media(max-width:700px){
+ .views{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:#F5EBD7f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--soft);font-size:13px;font-weight:700;padding:6px 0;min-height:52px;border-radius:12px}
+ .tabbar a span{font-family:"Noto Sans Symbols 2","Noto Sans Symbols",sans-serif;font-size:22px;line-height:1}
+ .tabbar a[aria-current=page]{color:var(--acc);background:#B85C381a}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ h1{font-size:34px}.big3 button{font-size:14px;padding:7px 12px;min-height:40px}
+ nav.scroll{position:sticky;top:0;z-index:5;background:#F5EBD7ee;backdrop-filter:blur(6px)}
+ .panel{padding:18px}
+}
+.dica{background:#6F8F72;color:#FBF5E8;border-radius:18px;padding:20px 22px;margin:12px 0}
+.dica .man{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(30px,4vw,40px);line-height:1.05;margin:2px 0 14px}
+.dica .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.dica h4{margin:0 0 6px;font-size:13px;font-weight:700;opacity:.85}
+.dica ul{margin:0;padding-left:1.1em}.dica li{margin:3px 0}
+.dica .src{font-size:13px;opacity:.8;margin-top:10px}
+footer{padding:30px 0 50px;color:var(--dim);font-size:14px}
+svg text{font-family:"Nunito Sans",sans-serif}
+svg .gl{font-family:"Noto Sans Symbols 2","Noto Sans Symbols","Segoe UI Symbol",sans-serif}
+svg .hit{cursor:pointer}
+svg .sign:hover path,svg .house:hover path{fill-opacity:.35}
+@media(prefers-reduced-motion:no-preference){}
+@media(max-width:600px){table{font-size:14px}.week{grid-template-columns:minmax(0,1fr)}.week .num{font-size:32px}}
+/* ---------- App: telas Hoje, Semana e Mês ---------- */
+.tela{max-width:620px;margin:0 auto;padding-bottom:28px}
+.cena{position:relative;margin:0 -18px;height:min(38vh,310px);min-height:220px;overflow:hidden}
+.cena svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:701px){.cena{margin:14px 0 0;border-radius:24px}}
+.dia{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px;margin:18px 0 0}
+.man{font-size:clamp(40px,12.4vw,60px);font-weight:600;line-height:1;letter-spacing:-.015em;color:var(--ink);margin:14px 0 26px;text-wrap:balance}
+.fe{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.fe>div{padding:16px 14px 4px 0}
+.fe>div+div{border-left:1px solid var(--line);padding:16px 0 4px 14px}
+.fe h2{font-size:22px;font-weight:600;margin:0 0 6px;color:#4F6B52}
+.fe>div+div h2{color:var(--acc)}
+.fe ul{list-style:none;margin:0;padding:0}
+.fe li{font-size:15px;line-height:1.4;padding:7px 0;overflow-wrap:break-word}
+.fonte{font-size:13px;color:var(--soft);margin:14px 0 0}
+.tela section{padding:38px 0 6px;border:0}
+.tela section>h2,.tela .tit{font-size:32px;font-weight:600;margin:0 0 8px}
+.frase{font-family:"Cormorant Garamond",Georgia,serif;font-size:25px;line-height:1.22;font-weight:500;margin:0 0 10px;text-wrap:pretty}
+.tela .lead{font-size:15px;margin-bottom:12px}
+details.lin{border-top:1px solid #DCC9A3}
+details.lin:last-of-type{border-bottom:1px solid #DCC9A3}
+#h-mais{margin-top:-1px}#h-mais+p,#h-act>p{margin-top:16px}
+details.lin summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px 0;min-height:52px}
+details.lin summary::-webkit-details-marker{display:none}
+details.lin summary b{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:600;line-height:1.15}
+details.lin summary small{grid-column:1;color:var(--soft);font-size:14px}
+details.lin summary::after{content:"";grid-column:2;grid-row:1/span 2;width:9px;height:9px;border-right:1.5px solid var(--soft);border-bottom:1.5px solid var(--soft);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+details.lin[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+details.lin .corpo{padding:0 0 18px;font-size:15px}
+details.lin .corpo p{margin:0 0 8px}
+.forca{display:block;height:2px;background:#E3D3AF;margin:2px 0 14px}.forca i{display:block;height:100%}
+.luas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:22px 0 6px;text-align:center}
+.luas button{font:inherit;background:none;border:0;color:var(--ink);padding:8px 0;min-height:92px;cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.luas button[aria-pressed=true]{background:var(--bg2)}
+.luas svg{width:30px;height:30px}.luas span{color:var(--soft)}
+.diario{padding:22px 0;border-top:1px solid #DCC9A3;scroll-margin-top:12px}
+.diario header{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.diario .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;line-height:1;color:#4F6B52;font-weight:500}
+.diario.pico .n{color:var(--acc)}
+.diario header span{color:var(--soft);font-size:15px}
+.diario ul,.agenda ul{list-style:none;margin:8px 0 0;padding:0}
+.diario li{padding:7px 0 7px 18px;position:relative;font-size:15px;line-height:1.45}
+.diario li::before{content:"";position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.semtxt p{font-size:16.5px;line-height:1.65;margin:0 0 14px}
+.semtxt p:first-child{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;line-height:1.32;font-weight:500}
+.semtxt p:first-child::first-line{color:inherit}
+.agenda li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid #DCC9A3;font-size:15px;line-height:1.4}
+.agenda .q{color:var(--acc);font-weight:700}
+.agenda li.lento b{color:#4F6B52}
+.agenda small{display:block;color:var(--soft);font-size:14px}
+.agenda h3{font-size:22px;font-weight:600;margin:28px 0 8px}
+.aviso{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px}
+.aviso h3{font-size:23px;margin-bottom:4px}.aviso p,.aviso li{font-size:15px}
+.aviso ol{padding-left:1.2em;margin:.5em 0}.aviso li{margin:6px 0}
+.aviso .cod{width:100%;min-height:74px;font:12px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+.bt{font:inherit;font-weight:700;font-size:15px;background:var(--acc);color:#FFF9EC;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer}
+.bt.leve{background:none;color:#8E4126;border:1px solid var(--line)}
+.velho{background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+.meus{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.meus label{font-size:14px;color:var(--soft);display:block}
+.meus label.todo{grid-column:1/3}
+.meus input{display:block;width:100%;font:16px "Nunito Sans",sans-serif;color:var(--ink);background:#FAF3E3;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;margin-top:4px;-webkit-appearance:none;appearance:none}
+.big3{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:18px 0 6px;border-bottom:1px solid #DCC9A3}
+.big3 button{background:none;border:0;border-top:1px solid #DCC9A3;border-radius:0;text-align:left;padding:11px 8px 11px 0;min-height:60px;font-size:14px;color:var(--soft);line-height:1.2}
+.big3 button b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600;color:var(--ink)}
+.big3 button:hover{background:none;color:var(--acc)}
+@media(min-width:701px){.big3{grid-template-columns:repeat(4,1fr)}}
+h2,h3,.panel h3{font-weight:600}
+section{border-top-color:#E0CFAC}
+.note{border-left:0;padding-left:0;font-style:normal}
+.tabbar a{font-size:12.5px;font-weight:600}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+ .tabbar{background:#F5EBD7;backdrop-filter:none;padding:4px max(8px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .tabbar a{color:var(--soft);justify-content:center}
+ .tabbar a[aria-current=page]{background:none;color:#A04A2A}
+ h1{font-size:44px;font-weight:600}
+ .man{font-size:clamp(40px,12.4vw,60px)}
+ header.top{padding-top:22px}
+ #asps{gap:0}#asps .asp{background:none;border:0;border-top:1px solid #DCC9A3;border-radius:0;padding:11px 0}#asps .asp.sel{color:#8E4126}
+ .chip{font-size:14px;padding:8px 13px}
+ #v-mapa th:nth-child(1),#v-mapa td:nth-child(1){display:none}
+ #v-mapa th,#v-mapa td,#h-tab td{padding:9px 5px}
+ .luas button{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){.entra>*{animation:entra .7s both ease-out}.entra>*:nth-child(3){animation-delay:.12s}.entra>*:nth-child(4){animation-delay:.22s}@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<svg class="sky" id="sky" aria-hidden="true"></svg>
+<div class="wrap">
+<div class="views"><a href="#horoscopo" id="t-horo">Hoje</a><a href="#semana" id="t-sem">Semana</a><a href="#mes" id="t-mes">Mês</a><a href="#mapa" id="t-mapa">Mapa</a></div>
+<div id="v-mapa" hidden>
+<header class="top"><h1>O seu mapa</h1><p class="sub">Toque em um planeta, signo, casa ou linha da roda para ler o que ele conta.</p>
+<div class="big3" id="big3"></div></header>
+<nav class="scroll" aria-label="Seções">
+<a href="#roda">Roda</a><a href="#tabela">Tabela</a><a href="#aspectos">Aspectos</a><a href="#equilibrio">Equilíbrio</a><a href="#estudar">Para investigar</a><a href="#curso">Curso</a><a href="#anotacoes">Anotações</a><a href="#recursos">Recursos</a>
+</nav>
+
+<div class="hero" id="roda">
+<div class="wheelbox">
+<div class="toggle" role="group" aria-label="Sistema de casas">
+<span>Casas:</span>
+<button class="chip" id="hs-ws" aria-pressed="true">Signo inteiro</button>
+<button class="chip" id="hs-pl" aria-pressed="false">Placidus</button>
+<button class="chip" id="hs-asp" aria-pressed="true">Linhas de aspecto</button>
+</div>
+<svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="Roda do mapa natal"></svg>
+</div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+
+<div class="aviso" id="meus" style="max-width:620px"></div>
+
+<section id="tabela">
+<h2>Todas as posições</h2>
+<p class="lead">Dados conferidos no PDF do Astro-Seek. A casa destacada é a do sistema escolhido acima.</p>
+<div class="scroll"><table id="tab"><thead><tr><th></th><th>Ponto</th><th>Posição</th><th>Casa (signo inteiro)</th><th>Casa (Placidus)</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Cúspides Placidus: 1 = 16°53' Gêmeos, 2 = 14°08' Câncer, 3 = 12°23' Leão, 4 (IC) = 13°15' Virgem, 5 = 15°55' Libra, 6 = 17°36' Escorpião, 7 = 16°53' Sagitário, 8 = 14°08' Capricórnio, 9 = 12°23' Aquário, 10 (MC) = 13°15' Peixes, 11 = 15°55' Áries, 12 = 17°36' Touro.</p>
+</section>
+
+<section id="aspectos">
+<h2>Aspectos: as conversas entre os planetas</h2>
+<p class="lead">Os 22 aspectos principais do Astro-Seek, com o orbe (a distância do aspecto exato). Quanto menor o orbe, mais forte a conversa.</p>
+<div class="chips" id="aspf" role="group" aria-label="Filtrar aspectos"></div>
+<div class="asps" id="asps"></div>
+</section>
+
+<section id="equilibrio">
+<h2>Um mapa de Ar e de começos</h2>
+<p class="lead">Contando os 10 planetas, o Ar domina e a modalidade cardinal lidera. Pouco Fogo e pouca Água: vale observar como isso aparece na sua vida.</p>
+<div class="bal">
+<div class="bars"><h3>Elementos</h3><div id="els"></div></div>
+<div class="bars"><h3>Modalidades</h3><div id="mods"></div></div>
+</div>
+<p class="note">As fontes contam de jeitos diferentes. Aqui são só os 10 planetas. Se incluir o Ascendente (Gêmeos), o Ar sobe para 6; se incluir também o Meio do Céu (Peixes), a Água sobe para 2. Alguns sites ainda dão pesos diferentes para Sol, Lua e Ascendente, então não se assuste se outro site mostrar outros números.</p>
+</section>
+
+<section id="estudar">
+<h2>Para investigar</h2>
+<p class="lead">Os destaques que você separou. Toque para abrir na roda.</p>
+<div class="studies" id="studies"></div>
+</section>
+
+<section id="curso">
+<h2>Introdução à astrologia, em 5 semanas</h2>
+<p class="lead">Cerca de 1 hora de vídeo por semana e uma atividade curta. Se uma semana não couber, ela vira duas, sem culpa.</p>
+<div class="weeks" id="weeks"></div>
+<div class="final">
+<h3>Projeto final: o ensaio de síntese</h3>
+<p>5 páginas ou mais (o ideal é de 10 a 20), com o roteiro: introdução, breve história, a gramática do mapa, o meu mapa, olhar crítico e conclusão.</p>
+</div>
+</section>
+
+<section id="anotacoes">
+<h2>Anotações</h2>
+<p class="lead">Descobertas, dúvidas e frases que ficaram de cada semana. </p>
+<div class="notes" id="notes"></div>
+<h3 style="margin-top:22px">Rascunho rápido</h3>
+<p class="lead" style="font-size:15px">Fica salvo só neste aparelho. Para guardar em outro lugar, copie o texto.</p>
+<textarea id="draft" aria-label="Rascunho de anotação" placeholder="Hoje eu percebi que..."></textarea>
+<p><button class="chip" id="copy">Copiar rascunho</button> <span id="copied" class="tag"></span></p>
+</section>
+
+<section id="recursos">
+<h2>Recursos</h2>
+<ul class="res" id="res"></ul>
+</section>
+
+</div>
+<div id="v-horo" class="tela">
+<div class="entra">
+<div class="cena" id="h-cena"></div>
+<div class="dia"><span id="h-date"></span><span id="h-fase"></span></div>
+<h1 class="man" id="h-man"></h1>
+<div class="fe" id="h-fe"></div>
+</div>
+<p class="fonte" id="h-fonte"></p>
+<p class="velho" id="h-velho" hidden></p>
+<section><h2>A Lua hoje</h2><div id="h-moon"></div></section>
+<section><h2>O céu fala com você</h2><p class="lead">Toque em cada linha para ler mais. Os primeiros são os mais fortes de hoje.</p><div id="h-act"></div></section>
+<section><h2>Seu céu de hoje</h2><p class="lead">Por dentro, o seu mapa natal. Por fora, em terracota, os planetas agora.</p>
+<svg id="skyw" viewBox="0 0 600 600" role="img" aria-label="Céu de hoje em volta do seu mapa"></svg>
+<details class="lin" style="margin-top:14px"><summary><b>Posições dos planetas</b><small>Signo, grau e casa</small></summary><div class="corpo scroll"><table><thead><tr><th>Planeta</th><th>Posição</th><th>Casa</th><th>Placidus</th></tr></thead><tbody id="h-tab"></tbody></table></div></details></section>
+<section class="agenda"><h2>Em breve</h2><ul id="h-next"></ul><p style="margin-top:14px"><a href="#mes">Ver o mês inteiro</a></p></section>
+<section><h2>Lembrete diário</h2><div id="h-push" class="aviso" style="margin-top:8px"></div></section>
+<p class="note" style="margin-top:26px">Para estudo e reflexão, não uma previsão do futuro. Deixe de lado o que não fizer sentido.</p>
+<p class="tag" id="h-gen"></p>
+</div>
+
+<div id="v-sem" class="tela" hidden>
+<header class="top"><h1>A sua semana</h1><p class="sub" id="s-lead"></p></header>
+<div class="luas" id="s-luas"></div>
+<section style="padding-top:24px"><h2>A energia da semana</h2><div id="s-texto" class="semtxt"></div></section>
+<section><h2>Dia a dia</h2><div id="s-days"></div></section>
+<section><h2>O pano de fundo</h2><p class="lead">Os planetas lentos duram semanas ou meses. Eles dão o tom; os rápidos são as cenas de cada dia.</p><div id="s-bg"></div></section>
+</div>
+
+<div id="v-mes" class="tela" hidden>
+<header class="top"><h1>O seu mês</h1><p class="sub" id="m-lead"></p></header>
+<p class="frase" id="m-foco" style="margin:18px 0 0"></p>
+<section class="agenda"><h2>Datas para marcar</h2><ul id="m-key"></ul></section>
+<section class="agenda"><h2>Semana a semana</h2><p class="lead">Tudo o que fica exato nos próximos 30 dias. Em verde, os planetas lentos.</p><div id="m-weeks"></div></section>
+</div>
+<footer>As explicações são um ponto de partida para estudar, não uma verdade fechada.</footer>
+</div>
+
+<nav class="tabbar" aria-label="Abas"><a href="#horoscopo" id="b-horo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 10.2 4.3a6.4 6.4 0 0 0 9.3 10.3Z"/></svg>Hoje</a><a href="#semana" id="b-sem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5h18M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7a1.5 1.5 0 0 1 1.5-1.5ZM8 3.5v3.6M16 3.5v3.6"/></svg>Semana</a><a href="#mes" id="b-mes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-3.6 2.4-3.6 14.6 0 17"/></svg>Mês</a><a href="#mapa" id="b-mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3.2v4.6M12 16.2v4.6M3.2 12h4.6M16.2 12h4.6"/></svg>Mapa</a></nav>
+<script>/*TR-INICIO*/const TR={"gerado": "2026-12-24", "agora": {"sol": {"n": "Sol", "lon": 272.849, "pos": "2°51' Capricórnio", "ws": 8, "pl": 7, "r": false}, "lua": {"n": "Lua", "lon": 101.506, "pos": "11°30' Câncer", "ws": 2, "pl": 1, "r": false}, "mer": {"n": "Mercúrio", "lon": 268.271, "pos": "28°16' Sagitário", "ws": 7, "pl": 7, "r": false}, "ven": {"n": "Vênus", "lon": 226.379, "pos": "16°23' Escorpião", "ws": 6, "pl": 5, "r": false}, "mar": {"n": "Marte", "lon": 158.747, "pos": "8°45' Virgem", "ws": 4, "pl": 3, "r": false}, "jup": {"n": "Júpiter", "lon": 146.803, "pos": "26°48' Leão", "ws": 3, "pl": 3, "r": true}, "sat": {"n": "Saturno", "lon": 8.099, "pos": "8°06' Áries", "ws": 11, "pl": 10, "r": false}, "ura": {"n": "Urano", "lon": 62.541, "pos": "2°32' Gêmeos", "ws": 1, "pl": 12, "r": true}, "net": {"n": "Netuno", "lon": 1.656, "pos": "1°39' Áries", "ws": 11, "pl": 10, "r": false}, "plu": {"n": "Plutão", "lon": 304.14, "pos": "4°08' Aquário", "ws": 9, "pl": 8, "r": false}}, "ativos": [{"tp": "net", "tn": "Netuno", "np": "nn", "nn": "Nodo Norte", "a": "quad", "an": "quadratura", "ini": "2026-12-17", "fim": "2027-02-03", "exato": null, "pico": "2026-12-17", "orbe_min": 0.09, "txt": "Netuno em trânsito pressiona o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. Netuno em trânsito traz sonho, inspiração e sensibilidade, e às vezes um pouco de névoa. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Netuno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.12, "aplic": false, "prox_exato": null}, {"tp": "mar", "tn": "Marte", "np": "mar", "nn": "Marte", "a": "trig", "an": "trígono", "ini": "2026-12-19", "fim": "2027-01-31", "exato": ["2026-12-26", "2027-01-24"], "pico": "2027-01-25", "orbe_min": 0.0, "txt": "Marte em trânsito flui com o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Marte está passando pela sua casa 4 (lar, família e raízes).", "orbe": 0.29, "aplic": true, "prox_exato": null}, {"tp": "ura", "tn": "Urano", "np": "sol", "nn": "Sol", "a": "trig", "an": "trígono", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-08"], "pico": "2027-01-08", "orbe_min": 0.0, "txt": "Urano em trânsito flui com a sua identidade libriana, na casa 5 da criatividade e do prazer. Urano em trânsito traz mudanças, surpresas e vontade de liberdade, ao longo de meses. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Urano está passando pela sua casa 1 (você mesma e o seu corpo).", "orbe": 0.44, "aplic": true, "prox_exato": "2027-01-08"}, {"tp": "net", "tn": "Netuno", "np": "sol", "nn": "Sol", "a": "opos", "an": "oposição", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-23"], "pico": "2027-01-23", "orbe_min": 0.0, "txt": "Netuno em trânsito fica de frente para a sua identidade libriana, na casa 5 da criatividade e do prazer. Netuno em trânsito traz sonho, inspiração e sensibilidade, e às vezes um pouco de névoa. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Netuno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.44, "aplic": true, "prox_exato": "2027-01-23"}, {"tp": "jup", "tn": "Júpiter", "np": "mer", "nn": "Mercúrio", "a": "sext", "an": "sextil", "ini": "2026-12-17", "fim": "2027-01-13", "exato": null, "pico": "2026-12-17", "orbe_min": 0.44, "txt": "Júpiter em trânsito abre uma porta para Mercúrio, o regente do seu mapa: a sua mente, a sua fala e o seu jeito de aprender. Júpiter em trânsito expande e abre portas: é uma fase de crescimento, que dura semanas. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Júpiter está passando pela sua casa 3 (conversas, estudos e o dia a dia).", "orbe": 0.63, "aplic": false, "prox_exato": "2027-07-13"}, {"tp": "sol", "tn": "Sol", "np": "sol", "nn": "Sol", "a": "quad", "an": "quadratura", "ini": "2026-12-22", "fim": "2026-12-25", "exato": ["2026-12-23"], "pico": "2026-12-23", "orbe_min": 0.01, "txt": "Sol em trânsito pressiona a sua identidade libriana, na casa 5 da criatividade e do prazer. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "orbe": 0.75, "aplic": false, "prox_exato": null}, {"tp": "mer", "tn": "Mercúrio", "np": "mer", "nn": "Mercúrio", "a": "sext", "an": "sextil", "ini": "2026-12-23", "fim": "2026-12-24", "exato": ["2026-12-23"], "pico": "2026-12-24", "orbe_min": 0.05, "txt": "Mercúrio em trânsito abre uma porta para Mercúrio, o regente do seu mapa: a sua mente, a sua fala e o seu jeito de aprender. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Mercúrio está passando pela sua casa 7 (parcerias e relações).", "orbe": 0.84, "aplic": false, "prox_exato": null}, {"tp": "sat", "tn": "Saturno", "np": "mar", "nn": "Marte", "a": "quad", "an": "quadratura", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-14"], "pico": "2027-01-15", "orbe_min": 0.0, "txt": "Saturno em trânsito pressiona o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Saturno em trânsito pede maturidade, foco e paciência: o que for construído agora tende a durar. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Saturno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.93, "aplic": true, "prox_exato": "2027-01-15"}, {"tp": "sol", "tn": "Sol", "np": "nn", "nn": "Nodo Norte", "a": "opos", "an": "oposição", "ini": "2026-12-21", "fim": "2026-12-24", "exato": ["2026-12-23"], "pico": "2026-12-23", "orbe_min": 0.04, "txt": "Sol em trânsito fica de frente para o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "orbe": 1.32, "aplic": false, "prox_exato": null}, {"tp": "sat", "tn": "Saturno", "np": "net", "nn": "Netuno", "a": "sext", "an": "sextil", "ini": "2026-12-17", "fim": "2026-12-25", "exato": null, "pico": "2026-12-17", "orbe_min": 1.83, "txt": "Saturno em trânsito abre uma porta para o seu Netuno na casa 9: sonhos, fé e ideais. Saturno em trânsito pede maturidade, foco e paciência: o que for construído agora tende a durar. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Saturno está passando pela sua casa 11 (amizades e grupos).", "orbe": 1.97, "aplic": false, "prox_exato": null}], "proximos": [{"tp": "sol", "tn": "Sol", "np": "ven", "nn": "Vênus", "a": "trig", "an": "trígono", "ini": "2026-12-25", "fim": "2026-12-27", "exato": ["2026-12-26"], "pico": "2026-12-26", "orbe_min": 0.01, "txt": "Sol em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "sol", "nn": "Sol", "a": "quad", "an": "quadratura", "ini": "2026-12-26", "fim": "2026-12-27", "exato": ["2026-12-26"], "pico": "2026-12-27", "orbe_min": 0.11, "txt": "Mercúrio em trânsito pressiona a sua identidade libriana, na casa 5 da criatividade e do prazer. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "nn", "nn": "Nodo Norte", "a": "opos", "an": "oposição", "ini": "2026-12-25", "fim": "2026-12-27", "exato": ["2026-12-26"], "pico": "2026-12-26", "orbe_min": 0.11, "txt": "Mercúrio em trânsito fica de frente para o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mar", "tn": "Marte", "np": "mar", "nn": "Marte", "a": "trig", "an": "trígono", "ini": "2026-12-19", "fim": "2027-01-31", "exato": ["2026-12-26", "2027-01-24"], "pico": "2027-01-25", "orbe_min": 0.0, "txt": "Marte em trânsito flui com o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Marte está passando pela sua casa 4 (lar, família e raízes)."}, {"tp": "mer", "tn": "Mercúrio", "np": "ven", "nn": "Vênus", "a": "trig", "an": "trígono", "ini": "2026-12-28", "fim": "2026-12-29", "exato": ["2026-12-28"], "pico": "2026-12-28", "orbe_min": 0.08, "txt": "Mercúrio em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "ven", "tn": "Vênus", "np": "ura", "nn": "Urano", "a": "quad", "an": "quadratura", "ini": "2026-12-28", "fim": "2026-12-31", "exato": ["2026-12-29"], "pico": "2026-12-29", "orbe_min": 0.01, "txt": "Vênus em trânsito pressiona o seu Urano na casa 9: a sua liberdade de pensar e a sua originalidade. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Vênus está passando pela sua casa 6 (rotina, trabalho e saúde)."}, {"tp": "sol", "tn": "Sol", "np": "mar", "nn": "Marte", "a": "conj", "an": "conjunção", "ini": "2026-12-29", "fim": "2027-01-01", "exato": ["2026-12-30"], "pico": "2026-12-30", "orbe_min": 0.07, "txt": "Sol em trânsito se junta ao seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. O tema fica intenso e em primeiro plano.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "sol", "tn": "Sol", "np": "lua", "nn": "Lua", "a": "conj", "an": "conjunção", "ini": "2026-12-30", "fim": "2027-01-02", "exato": ["2026-12-31"], "pico": "2026-12-31", "orbe_min": 0.01, "txt": "Sol em trânsito se junta à sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. O tema fica intenso e em primeiro plano.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "mar", "nn": "Marte", "a": "conj", "an": "conjunção", "ini": "2026-12-30", "fim": "2027-01-01", "exato": ["2026-12-31"], "pico": "2026-12-31", "orbe_min": 0.07, "txt": "Mercúrio em trânsito se junta ao seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. O tema fica intenso e em primeiro plano.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "lua", "nn": "Lua", "a": "conj", "an": "conjunção", "ini": "2026-12-31", "fim": "2027-01-01", "exato": ["2027-01-01"], "pico": "2027-01-01", "orbe_min": 0.08, "txt": "Mercúrio em trânsito se junta à sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. O tema fica intenso e em primeiro plano.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "jup", "nn": "Júpiter", "a": "opos", "an": "oposição", "ini": "2027-01-02", "fim": "2027-01-03", "exato": ["2027-01-02"], "pico": "2027-01-03", "orbe_min": 0.04, "txt": "Mercúrio em trânsito fica de frente para o seu Júpiter em Câncer, na casa 2: generosidade, recursos e autoestima. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "mer", "tn": "Mercúrio", "np": "mc", "nn": "Meio do Céu", "a": "sext", "an": "sextil", "ini": "2027-01-02", "fim": "2027-01-03", "exato": ["2027-01-02"], "pico": "2027-01-03", "orbe_min": 0.14, "txt": "Mercúrio em trânsito abre uma porta para o seu Meio do Céu em Peixes: carreira, vocação e reputação. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "sol", "tn": "Sol", "np": "jup", "nn": "Júpiter", "a": "opos", "an": "oposição", "ini": "2027-01-02", "fim": "2027-01-05", "exato": ["2027-01-03"], "pico": "2027-01-03", "orbe_min": 0.06, "txt": "Sol em trânsito fica de frente para o seu Júpiter em Câncer, na casa 2: generosidade, recursos e autoestima. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tp": "sol", "tn": "Sol", "np": "mc", "nn": "Meio do Céu", "a": "sext", "an": "sextil", "ini": "2027-01-02", "fim": "2027-01-05", "exato": ["2027-01-03"], "pico": "2027-01-03", "orbe_min": 0.04, "txt": "Sol em trânsito abre uma porta para o seu Meio do Céu em Peixes: carreira, vocação e reputação. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação)."}], "entradas": [{"tn": "Mercúrio", "tp": "mer", "data": "2026-12-25", "sig": "Capricórnio", "ws": 8, "txt": "Mercúrio entra em Capricórnio, a sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"tn": "Vênus", "tp": "ven", "data": "2027-01-07", "sig": "Sagitário", "ws": 7, "txt": "Vênus entra em Sagitário, a sua casa 7 (parcerias e relações)."}, {"tn": "Mercúrio", "tp": "mer", "data": "2027-01-13", "sig": "Aquário", "ws": 9, "txt": "Mercúrio entra em Aquário, a sua casa 9 (estudos, viagens e visão de mundo)."}, {"tn": "Sol", "tp": "sol", "data": "2027-01-20", "sig": "Aquário", "ws": 9, "txt": "Sol entra em Aquário, a sua casa 9 (estudos, viagens e visão de mundo)."}, {"tn": "Mercúrio", "tp": "mer", "data": "2027-02-01", "sig": "Peixes", "ws": 10, "txt": "Mercúrio entra em Peixes, a sua casa 10 (carreira e reputação)."}, {"tn": "Vênus", "tp": "ven", "data": "2027-02-03", "sig": "Capricórnio", "ws": 8, "txt": "Vênus entra em Capricórnio, a sua casa 8 (intimidade, recursos compartilhados e transformação)."}], "fases": [{"tipo": "Lua nova", "data": "2027-01-07", "hora": "16:25", "pos": "17°19' Capricórnio", "ws": 8, "pl": 8, "txt": "Lua nova em Capricórnio na sua casa 8: um bom momento para começar algo ligado a intimidade, recursos compartilhados e transformação."}, {"tipo": "Lua cheia", "data": "2027-01-22", "hora": "08:17", "pos": "2°15' Leão", "ws": 3, "pl": 2, "txt": "Lua cheia em Leão na sua casa 3: algo ligado a conversas, estudos e o dia a dia chega a um ponto alto ou se revela."}, {"tipo": "Lua nova", "data": "2027-02-06", "hora": "11:56", "pos": "17°38' Aquário", "ws": 9, "pl": 9, "txt": "Lua nova em Aquário na sua casa 9: um bom momento para começar algo ligado a estudos, viagens e visão de mundo."}], "lua": {"pos": "11°30' Câncer", "ws": 2, "pl": 1, "txt": "Hoje a Lua passa por Câncer, a sua casa 2: o clima emocional do dia gira em torno de dinheiro, talentos e autoestima."}, "semana": [{"data": "2026-12-24", "fase": 189, "dia": "quinta", "lua": "11°30' Câncer", "sig": "Câncer", "ws": 2, "txt": "Lua em Câncer, casa 2: um dia bom para organizar dinheiro e lembrar do seu valor.", "ev": [{"k": "lua", "np": "lua", "a": "opos", "ti": "Lua oposta à sua Lua", "t": "Por algumas horas, as emoções tocam a sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança."}, {"k": "lua", "np": "mar", "a": "opos", "ti": "Lua oposta ao seu Marte", "t": "Por algumas horas, as emoções tocam o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir."}, {"k": "lua", "np": "jup", "a": "conj", "ti": "Lua sobre o seu Júpiter", "t": "Por algumas horas, as emoções tocam o seu Júpiter em Câncer, na casa 2: generosidade, recursos e autoestima."}]}, {"data": "2026-12-25", "fase": 203, "dia": "sexta", "lua": "26°44' Câncer", "sig": "Câncer", "ws": 2, "txt": "Lua em Câncer, casa 2: um dia bom para organizar dinheiro e lembrar do seu valor.", "ev": [{"k": "lua", "ti": "Lua muda para Leão", "t": "A Lua entra em Leão, a sua casa 3: o clima muda para conversas, estudos e o dia a dia."}, {"k": "sig", "ti": "Mercúrio muda de signo", "t": "Mercúrio entra em Capricórnio, a sua casa 8 (intimidade, recursos compartilhados e transformação)."}]}, {"data": "2026-12-26", "fase": 217, "dia": "sábado", "lua": "11°42' Leão", "sig": "Leão", "ws": 3, "txt": "Lua em Leão, casa 3: um dia bom para conversar, escrever e estudar.", "ev": [{"k": "trig", "tp": "sol", "np": "ven", "ti": "Sol trígono Vênus (exato)", "t": "Sol em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. As coisas fluem: um bom momento para aproveitar. Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "big": false}, {"k": "quad", "tp": "mer", "np": "sol", "ti": "Mercúrio quadratura Sol (exato)", "t": "Mercúrio em trânsito pressiona a sua identidade libriana, na casa 5 da criatividade e do prazer. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Pode haver atrito, mas é um atrito que faz você se mexer. Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "big": false}, {"k": "opos", "tp": "mer", "np": "nn", "ti": "Mercúrio oposição Nodo Norte (exato)", "t": "Mercúrio em trânsito fica de frente para o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Busque equilíbrio, muitas vezes através de outras pessoas. Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "big": false}, {"k": "trig", "tp": "mar", "np": "mar", "ti": "Marte trígono Marte (exato)", "t": "Marte em trânsito flui com o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar. Marte está passando pela sua casa 4 (lar, família e raízes).", "big": false}]}, {"data": "2026-12-27", "fase": 230, "dia": "domingo", "lua": "26°17' Leão", "sig": "Leão", "ws": 3, "txt": "Lua em Leão, casa 3: um dia bom para conversar, escrever e estudar.", "ev": [{"k": "lua", "ti": "Lua muda para Virgem", "t": "A Lua entra em Virgem, a sua casa 4: o clima muda para lar, família e raízes."}]}, {"data": "2026-12-28", "fase": 244, "dia": "segunda", "lua": "10°27' Virgem", "sig": "Virgem", "ws": 4, "txt": "Lua em Virgem, casa 4: um dia bom para ficar em casa e cuidar do ninho.", "ev": [{"k": "lua", "np": "ven", "a": "conj", "ti": "Lua sobre a sua Vênus", "t": "Por algumas horas, as emoções tocam a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático."}, {"k": "lua", "np": "mc", "a": "opos", "ti": "Lua oposta ao seu Meio do Céu", "t": "Por algumas horas, as emoções tocam o seu Meio do Céu em Peixes: carreira, vocação e reputação."}, {"k": "trig", "tp": "mer", "np": "ven", "ti": "Mercúrio trígono Vênus (exato)", "t": "Mercúrio em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar. Mercúrio está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "big": false}]}, {"data": "2026-12-29", "fase": 256, "dia": "terça", "lua": "24°10' Virgem", "sig": "Virgem", "ws": 4, "txt": "Lua em Virgem, casa 4: um dia bom para ficar em casa e cuidar do ninho.", "ev": [{"k": "lua", "ti": "Lua muda para Libra", "t": "A Lua entra em Libra, a sua casa 5: o clima muda para criatividade, prazer e romance."}, {"k": "quad", "tp": "ven", "np": "ura", "ti": "Vênus quadratura Urano (exato)", "t": "Vênus em trânsito pressiona o seu Urano na casa 9: a sua liberdade de pensar e a sua originalidade. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Pode haver atrito, mas é um atrito que faz você se mexer. Vênus está passando pela sua casa 6 (rotina, trabalho e saúde).", "big": false}]}, {"data": "2026-12-30", "fase": 268, "dia": "quarta", "lua": "7°28' Libra", "sig": "Libra", "ws": 5, "txt": "Lua em Libra, casa 5: um dia bom para criar, brincar e fazer algo só por prazer.", "ev": [{"k": "lua", "np": "sol", "a": "conj", "ti": "Lua sobre o seu Sol", "t": "Por algumas horas, as emoções tocam a sua identidade libriana, na casa 5 da criatividade e do prazer."}, {"k": "conj", "tp": "sol", "np": "mar", "ti": "Sol conjunção Marte (exato)", "t": "Sol em trânsito se junta ao seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. O tema fica intenso e em primeiro plano. Sol está passando pela sua casa 8 (intimidade, recursos compartilhados e transformação).", "big": false}]}], "longos": [{"tp": "net", "tn": "Netuno", "np": "nn", "nn": "Nodo Norte", "a": "quad", "an": "quadratura", "ini": "2026-12-17", "fim": "2027-02-03", "exato": null, "pico": "2026-12-17", "orbe_min": 0.09, "txt": "Netuno em trânsito pressiona o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. Netuno em trânsito traz sonho, inspiração e sensibilidade, e às vezes um pouco de névoa. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Netuno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.12, "aplic": false, "prox_exato": null}, {"tp": "ura", "tn": "Urano", "np": "sol", "nn": "Sol", "a": "trig", "an": "trígono", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-08"], "pico": "2027-01-08", "orbe_min": 0.0, "txt": "Urano em trânsito flui com a sua identidade libriana, na casa 5 da criatividade e do prazer. Urano em trânsito traz mudanças, surpresas e vontade de liberdade, ao longo de meses. As coisas fluem: um bom momento para aproveitar.", "casa_txt": "Urano está passando pela sua casa 1 (você mesma e o seu corpo).", "orbe": 0.44, "aplic": true, "prox_exato": "2027-01-08"}, {"tp": "net", "tn": "Netuno", "np": "sol", "nn": "Sol", "a": "opos", "an": "oposição", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-23"], "pico": "2027-01-23", "orbe_min": 0.0, "txt": "Netuno em trânsito fica de frente para a sua identidade libriana, na casa 5 da criatividade e do prazer. Netuno em trânsito traz sonho, inspiração e sensibilidade, e às vezes um pouco de névoa. Busque equilíbrio, muitas vezes através de outras pessoas.", "casa_txt": "Netuno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.44, "aplic": true, "prox_exato": "2027-01-23"}, {"tp": "jup", "tn": "Júpiter", "np": "mer", "nn": "Mercúrio", "a": "sext", "an": "sextil", "ini": "2026-12-17", "fim": "2027-01-13", "exato": null, "pico": "2026-12-17", "orbe_min": 0.44, "txt": "Júpiter em trânsito abre uma porta para Mercúrio, o regente do seu mapa: a sua mente, a sua fala e o seu jeito de aprender. Júpiter em trânsito expande e abre portas: é uma fase de crescimento, que dura semanas. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Júpiter está passando pela sua casa 3 (conversas, estudos e o dia a dia).", "orbe": 0.63, "aplic": false, "prox_exato": "2027-07-13"}, {"tp": "sat", "tn": "Saturno", "np": "mar", "nn": "Marte", "a": "quad", "an": "quadratura", "ini": "2026-12-17", "fim": "2027-02-03", "exato": ["2027-01-14"], "pico": "2027-01-15", "orbe_min": 0.0, "txt": "Saturno em trânsito pressiona o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Saturno em trânsito pede maturidade, foco e paciência: o que for construído agora tende a durar. Pode haver atrito, mas é um atrito que faz você se mexer.", "casa_txt": "Saturno está passando pela sua casa 11 (amizades e grupos).", "orbe": 0.93, "aplic": true, "prox_exato": "2027-01-15"}, {"tp": "sat", "tn": "Saturno", "np": "net", "nn": "Netuno", "a": "sext", "an": "sextil", "ini": "2026-12-17", "fim": "2026-12-25", "exato": null, "pico": "2026-12-17", "orbe_min": 1.83, "txt": "Saturno em trânsito abre uma porta para o seu Netuno na casa 9: sonhos, fé e ideais. Saturno em trânsito pede maturidade, foco e paciência: o que for construído agora tende a durar. Uma oportunidade leve, que pede um pequeno passo seu.", "casa_txt": "Saturno está passando pela sua casa 11 (amizades e grupos).", "orbe": 1.97, "aplic": false, "prox_exato": null}], "dica": {"manchete": "Sinta primeiro. Responda depois.", "faca": ["Revise gastos ou valorize um talento seu.", "Confirme os detalhes.", "Comece aquilo que está parado."], "evite": ["Compras por impulso.", "Decisões grandes no nevoeiro.", "Desistir no primeiro obstáculo."], "base": "Lua oposta à sua Lua"}, "mes": [{"data": "2026-12-25", "tipo": "sig", "ti": "Mercúrio entra em Capricórnio", "t": "Mercúrio entra em Capricórnio, a sua casa 8 (intimidade, recursos compartilhados e transformação)."}, {"data": "2026-12-26", "tipo": "asp", "a": "trig", "tp": "sol", "np": "ven", "ti": "Sol trígono Vênus", "t": "Sol em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2026-12-26", "tipo": "asp", "a": "quad", "tp": "mer", "np": "sol", "ti": "Mercúrio quadratura Sol", "t": "Mercúrio em trânsito pressiona a sua identidade libriana, na casa 5 da criatividade e do prazer. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2026-12-26", "tipo": "asp", "a": "opos", "tp": "mer", "np": "nn", "ti": "Mercúrio oposição Nodo Norte", "t": "Mercúrio em trânsito fica de frente para o seu Nodo Norte em Câncer: o caminho de crescimento rumo ao cuidado. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": false}, {"data": "2026-12-26", "tipo": "asp", "a": "trig", "tp": "mar", "np": "mar", "ti": "Marte trígono Marte", "t": "Marte em trânsito flui com o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2026-12-28", "tipo": "asp", "a": "trig", "tp": "mer", "np": "ven", "ti": "Mercúrio trígono Vênus", "t": "Mercúrio em trânsito flui com a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2026-12-29", "tipo": "asp", "a": "quad", "tp": "ven", "np": "ura", "ti": "Vênus quadratura Urano", "t": "Vênus em trânsito pressiona o seu Urano na casa 9: a sua liberdade de pensar e a sua originalidade. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2026-12-30", "tipo": "asp", "a": "conj", "tp": "sol", "np": "mar", "ti": "Sol conjunção Marte", "t": "Sol em trânsito se junta ao seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2026-12-31", "tipo": "asp", "a": "conj", "tp": "sol", "np": "lua", "ti": "Sol conjunção Lua", "t": "Sol em trânsito se junta à sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2026-12-31", "tipo": "asp", "a": "conj", "tp": "mer", "np": "mar", "ti": "Mercúrio conjunção Marte", "t": "Mercúrio em trânsito se junta ao seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2027-01-01", "tipo": "asp", "a": "conj", "tp": "mer", "np": "lua", "ti": "Mercúrio conjunção Lua", "t": "Mercúrio em trânsito se junta à sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2027-01-02", "tipo": "asp", "a": "opos", "tp": "mer", "np": "jup", "ti": "Mercúrio oposição Júpiter", "t": "Mercúrio em trânsito fica de frente para o seu Júpiter em Câncer, na casa 2: generosidade, recursos e autoestima. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": false}, {"data": "2027-01-02", "tipo": "asp", "a": "sext", "tp": "mer", "np": "mc", "ti": "Mercúrio sextil Meio do Céu", "t": "Mercúrio em trânsito abre uma porta para o seu Meio do Céu em Peixes: carreira, vocação e reputação. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Uma oportunidade leve, que pede um pequeno passo seu.", "lento": false}, {"data": "2027-01-03", "tipo": "asp", "a": "opos", "tp": "sol", "np": "jup", "ti": "Sol oposição Júpiter", "t": "Sol em trânsito fica de frente para o seu Júpiter em Câncer, na casa 2: generosidade, recursos e autoestima. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": false}, {"data": "2027-01-03", "tipo": "asp", "a": "sext", "tp": "sol", "np": "mc", "ti": "Sol sextil Meio do Céu", "t": "Sol em trânsito abre uma porta para o seu Meio do Céu em Peixes: carreira, vocação e reputação. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Uma oportunidade leve, que pede um pequeno passo seu.", "lento": false}, {"data": "2027-01-05", "tipo": "asp", "a": "trig", "tp": "mar", "np": "lua", "ti": "Marte trígono Lua", "t": "Marte em trânsito flui com a sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-07", "tipo": "sig", "ti": "Vênus entra em Sagitário", "t": "Vênus entra em Sagitário, a sua casa 7 (parcerias e relações)."}, {"data": "2027-01-07", "tipo": "fase", "ti": "Lua nova em Capricórnio", "t": "Lua nova em Capricórnio na sua casa 8: um bom momento para começar algo ligado a intimidade, recursos compartilhados e transformação."}, {"data": "2027-01-08", "tipo": "asp", "a": "trig", "tp": "ura", "np": "sol", "ti": "Urano trígono Sol", "t": "Urano em trânsito flui com a sua identidade libriana, na casa 5 da criatividade e do prazer. Urano em trânsito traz mudanças, surpresas e vontade de liberdade, ao longo de meses. As coisas fluem: um bom momento para aproveitar.", "lento": true}, {"data": "2027-01-09", "tipo": "asp", "a": "sext", "tp": "ven", "np": "sol", "ti": "Vênus sextil Sol", "t": "Vênus em trânsito abre uma porta para a sua identidade libriana, na casa 5 da criatividade e do prazer. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Uma oportunidade leve, que pede um pequeno passo seu.", "lento": false}, {"data": "2027-01-11", "tipo": "asp", "a": "quad", "tp": "mer", "np": "mer", "ti": "Mercúrio quadratura Mercúrio", "t": "Mercúrio em trânsito pressiona Mercúrio, o regente do seu mapa: a sua mente, a sua fala e o seu jeito de aprender. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2027-01-11", "tipo": "asp", "a": "quad", "tp": "ven", "np": "ven", "ti": "Vênus quadratura Vênus", "t": "Vênus em trânsito pressiona a sua Vênus em Virgem, na casa 4: afeto, lar e cuidado prático. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2027-01-13", "tipo": "asp", "a": "sext", "tp": "ven", "np": "net", "ti": "Vênus sextil Netuno", "t": "Vênus em trânsito abre uma porta para o seu Netuno na casa 9: sonhos, fé e ideais. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Uma oportunidade leve, que pede um pequeno passo seu.", "lento": false}, {"data": "2027-01-13", "tipo": "sig", "ti": "Mercúrio entra em Aquário", "t": "Mercúrio entra em Aquário, a sua casa 9 (estudos, viagens e visão de mundo)."}, {"data": "2027-01-14", "tipo": "asp", "a": "trig", "tp": "mer", "np": "sol", "ti": "Mercúrio trígono Sol", "t": "Mercúrio em trânsito flui com a sua identidade libriana, na casa 5 da criatividade e do prazer. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-14", "tipo": "asp", "a": "quad", "tp": "sat", "np": "mar", "ti": "Saturno quadratura Marte", "t": "Saturno em trânsito pressiona o seu Marte em Capricórnio: a sua energia, a disciplina e a vontade de agir. Saturno em trânsito pede maturidade, foco e paciência: o que for construído agora tende a durar. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": true}, {"data": "2027-01-15", "tipo": "asp", "a": "trig", "tp": "mar", "np": "lua", "ti": "Marte trígono Lua", "t": "Marte em trânsito flui com a sua Lua em Capricórnio, na casa 8: suas emoções e a sua necessidade de segurança. Marte em trânsito traz energia, pressa e coragem, e às vezes um pouco de irritação. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-16", "tipo": "asp", "a": "conj", "tp": "mer", "np": "net", "ti": "Mercúrio conjunção Netuno", "t": "Mercúrio em trânsito se junta ao seu Netuno na casa 9: sonhos, fé e ideais. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2027-01-17", "tipo": "asp", "a": "quad", "tp": "sol", "np": "mer", "ti": "Sol quadratura Mercúrio", "t": "Sol em trânsito pressiona Mercúrio, o regente do seu mapa: a sua mente, a sua fala e o seu jeito de aprender. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2027-01-19", "tipo": "asp", "a": "conj", "tp": "ven", "np": "plu", "ti": "Vênus conjunção Plutão", "t": "Vênus em trânsito se junta ao seu Plutão na casa 7: transformações através das relações. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. O tema fica intenso e em primeiro plano.", "lento": false}, {"data": "2027-01-19", "tipo": "asp", "a": "quad", "tp": "ven", "np": "mc", "ti": "Vênus quadratura Meio do Céu", "t": "Vênus em trânsito pressiona o seu Meio do Céu em Peixes: carreira, vocação e reputação. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Pode haver atrito, mas é um atrito que faz você se mexer.", "lento": false}, {"data": "2027-01-20", "tipo": "asp", "a": "sext", "tp": "mer", "np": "plu", "ti": "Mercúrio sextil Plutão", "t": "Mercúrio em trânsito abre uma porta para o seu Plutão na casa 7: transformações através das relações. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. Uma oportunidade leve, que pede um pequeno passo seu.", "lento": false}, {"data": "2027-01-20", "tipo": "sig", "ti": "Sol entra em Aquário", "t": "Sol entra em Aquário, a sua casa 9 (estudos, viagens e visão de mundo)."}, {"data": "2027-01-21", "tipo": "asp", "a": "trig", "tp": "mer", "np": "sat", "ti": "Mercúrio trígono Saturno", "t": "Mercúrio em trânsito flui com o seu Saturno no Ascendente: responsabilidade e o jeito sério de se apresentar. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-21", "tipo": "asp", "a": "opos", "tp": "ven", "np": "sat", "ti": "Vênus oposição Saturno", "t": "Vênus em trânsito fica de frente para o seu Saturno no Ascendente: responsabilidade e o jeito sério de se apresentar. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": false}, {"data": "2027-01-22", "tipo": "asp", "a": "trig", "tp": "sol", "np": "sol", "ti": "Sol trígono Sol", "t": "Sol em trânsito flui com a sua identidade libriana, na casa 5 da criatividade e do prazer. O Sol em trânsito ilumina o tema por alguns dias: bom para perceber e dar atenção. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-22", "tipo": "asp", "a": "opos", "tp": "ven", "np": "asc", "ti": "Vênus oposição Ascendente", "t": "Vênus em trânsito fica de frente para o seu Ascendente em Gêmeos: corpo, presença e o caminho da vida. Vênus em trânsito traz afeto, prazer, beleza e vontade de harmonia. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": false}, {"data": "2027-01-22", "tipo": "fase", "ti": "Lua cheia em Leão", "t": "Lua cheia em Leão na sua casa 3: algo ligado a conversas, estudos e o dia a dia chega a um ponto alto ou se revela."}, {"data": "2027-01-23", "tipo": "asp", "a": "trig", "tp": "mer", "np": "asc", "ti": "Mercúrio trígono Ascendente", "t": "Mercúrio em trânsito flui com o seu Ascendente em Gêmeos: corpo, presença e o caminho da vida. Mercúrio em trânsito traz conversas, ideias, mensagens e decisões do dia a dia. As coisas fluem: um bom momento para aproveitar.", "lento": false}, {"data": "2027-01-23", "tipo": "asp", "a": "opos", "tp": "net", "np": "sol", "ti": "Netuno oposição Sol", "t": "Netuno em trânsito fica de frente para a sua identidade libriana, na casa 5 da criatividade e do prazer. Netuno em trânsito traz sonho, inspiração e sensibilidade, e às vezes um pouco de névoa. Busque equilíbrio, muitas vezes através de outras pessoas.", "lento": true}], "mes_foco": ["Sol", "Marte", "Lua"]};/*TR-FIM*//*TS-INICIO*/const TS={"data": "2026-12-24", "txt": ["Hoje a Lua está em Câncer, na sua casa 2: um bom dia para organizar o dinheiro e lembrar do seu valor. No sábado, ela já está em Leão e o clima muda para conversas e estudos. Nesse mesmo dia, o mais cheio da semana, são 4 trânsitos exatos: o Sol flui com a sua Vênus e Mercúrio aperta um pouco o seu Sol. Aproveite, porque as coisas tendem a andar. Na segunda, Mercúrio flui com a sua Vênus.", "A próxima virada é em 7 de janeiro, com Lua nova em Capricórnio, na sua casa 8. É hora de plantar uma intenção sobre intimidade e transformação. Por baixo de tudo, Netuno, em quadratura com o seu Nodo Norte, deixa tudo um pouco mais sensível e enevoado. Ao mesmo tempo, Urano, em trígono com o seu Sol, continua trazendo ar fresco (exato em 8 de janeiro). Se cansar, descanse. Isso também faz parte."]};/*TS-FIM*/</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const VS='︎';
+const SIGNS=[
+{n:'Áries',g:'♈',el:'Fogo',mod:'Cardinal',rul:'Marte',t:'Impulso, coragem, começar. É a faísca do zodíaco, que age primeiro e pensa depois.'},
+{n:'Touro',g:'♉',el:'Terra',mod:'Fixo',rul:'Vênus',t:'Estabilidade, sentidos, prazer e paciência. Constrói devagar e com raiz.'},
+{n:'Gêmeos',g:'♊',el:'Ar',mod:'Mutável',rul:'Mercúrio',t:'Curiosidade, troca, palavras e movimento. Quer saber um pouco de tudo e conectar ideias.'},
+{n:'Câncer',g:'♋',el:'Água',mod:'Cardinal',rul:'Lua',t:'Cuidado, memória, pertencimento. Protege quem ama e precisa de um lugar seguro.'},
+{n:'Leão',g:'♌',el:'Fogo',mod:'Fixo',rul:'Sol',t:'Brilho, criação, generosidade e coração. Gosta de ser visto e de fazer os outros brilharem.'},
+{n:'Virgem',g:'♍',el:'Terra',mod:'Mutável',rul:'Mercúrio',t:'Cuidado com os detalhes, utilidade e aperfeiçoamento. Ama servindo e organizando.'},
+{n:'Libra',g:'♎',el:'Ar',mod:'Cardinal',rul:'Vênus',t:'Equilíbrio, beleza, justiça e parceria. Pensa a vida em relação ao outro.'},
+{n:'Escorpião',g:'♏',el:'Água',mod:'Fixo',rul:'Marte (Plutão, na astrologia moderna)',t:'Profundidade, intensidade e transformação. Não tem medo do que está escondido.'},
+{n:'Sagitário',g:'♐',el:'Fogo',mod:'Mutável',rul:'Júpiter',t:'Busca de sentido, viagem, filosofia e fé. Quer ver o quadro maior.'},
+{n:'Capricórnio',g:'♑',el:'Terra',mod:'Cardinal',rul:'Saturno',t:'Estrutura, responsabilidade, metas de longo prazo. Sobe a montanha um passo de cada vez.'},
+{n:'Aquário',g:'♒',el:'Ar',mod:'Fixo',rul:'Saturno (Urano, na astrologia moderna)',t:'Originalidade, coletivo, ideias de futuro. Valoriza a liberdade e o que é diferente.'},
+{n:'Peixes',g:'♓',el:'Água',mod:'Mutável',rul:'Júpiter (Netuno, na astrologia moderna)',t:'Imaginação, empatia, sonho e espiritualidade. Dissolve fronteiras e sente tudo.'}];
+const HOUSES=['Você mesma: corpo, jeito de chegar, a primeira impressão e o caminho da vida.','Recursos próprios: dinheiro, talentos, valores e autoestima.','Comunicação, irmãos, vizinhança, estudos do dia a dia e pequenas viagens.','Lar, família, raízes, a base emocional e o fim das coisas.','Criatividade, prazer, romance, filhos, brincadeira e autoexpressão.','Rotina, trabalho diário, saúde e os hábitos que sustentam a vida.','Parcerias, casamento, sócios e também os "outros" que nos desafiam.','Intimidade, recursos compartilhados, crises, morte e renascimento.','Visão de mundo, estudos superiores, filosofia, fé e viagens longas.','Carreira, vocação, reputação e o que você mostra ao mundo.','Amizades, grupos, comunidade, esperanças e apoio.','Bastidores, solidão, o inconsciente, descanso e o que é escondido.'];
+const PCUSP=[[2,16,53],[3,14,8],[4,12,23],[5,13,15],[6,15,55],[7,17,36],[8,16,53],[9,14,8],[10,12,23],[11,13,15],[0,15,55],[1,17,36]].map(([s,d,m])=>s*30+d+m/60);
+const P=[
+{id:'asc',n:'Ascendente',g:'AC',s:2,d:16,m:53,ws:1,pl:1,t:'O Ascendente é o signo que estava nascendo no horizonte leste na hora em que você nasceu. Ele mostra o seu jeito de chegar, o corpo e a direção da vida. Em Gêmeos, você chega curiosa, conversadora, leve e atenta a tudo. Como Gêmeos é regido por Mercúrio, Mercúrio vira o regente do seu mapa.',x:'Saturno está colado no Ascendente (1°55\'), o que dá seriedade e responsabilidade a esse jeito leve.'},
+{id:'sol',n:'Sol',g:'☉',s:6,d:2,m:6,ws:5,pl:4,t:'O Sol é a identidade, a vitalidade, aquilo que você está aprendendo a ser. Em Libra, ele busca equilíbrio, beleza, justiça e boas parcerias, e se reconhece nas relações. Na casa 5 (signo inteiro), esse brilho aparece na criatividade, no prazer e na autoexpressão.',x:'No Placidus o Sol cai na casa 4 (lar e raízes). É uma das diferenças entre os sistemas que vale observar. O Sol a 2° de Libra estava logo depois do equinócio de setembro.'},
+{id:'lua',n:'Lua',g:'☽',s:9,d:10,m:15,ws:8,pl:7,t:'A Lua fala das emoções, das necessidades e do que te faz sentir segura. Em Capricórnio, a emoção é contida e responsável: você se sente segura com estrutura, planejamento e compromisso. Na casa 8, ela pede intimidade verdadeira e confiança construída com tempo.',x:'Na astrologia tradicional a Lua em Capricórnio está "em exílio", longe do seu signo natural (Câncer). Isso não é ruim: só pede que ela aprenda a cuidar de si de um jeito mais maduro. A Lua está colada em Marte (1°12\').'},
+{id:'mer',n:'Mercúrio',g:'☿',s:6,d:27,m:26,ws:5,pl:5,t:'Mercúrio é a mente, a fala, a escrita e o aprendizado. Ele é o regente do seu mapa, porque rege Gêmeos, o seu Ascendente. Em Libra, pensa de forma diplomática, pesa os dois lados e gosta de conversas bonitas. Na casa 5, a mente é brincalhona e criativa: aprender e criar andam juntos.',x:'Aqui as duas casas concordam: casa 5 nos dois sistemas. Faz trígono com Urano (ideias originais) e com o Nodo Norte.'},
+{id:'ven',n:'Vênus',g:'♀',s:5,d:4,m:54,ws:4,pl:3,t:'Vênus é o amor, os valores, o prazer e a estética. Em Virgem, o carinho aparece em gestos práticos: cuidar, ajudar, reparar nos detalhes. Na casa 4, o amor mora no lar e na família, num ninho bem cuidado.',x:'Na tradição, Vênus em Virgem está "em queda", porque Virgem analisa o que Vênus só quer sentir. No Placidus, Vênus vai para a casa 3 (comunicação). Ela faz trígono com a Lua e com Marte, todos em Terra.'},
+{id:'mar',n:'Marte',g:'♂',s:9,d:9,m:2,ws:8,pl:7,t:'Marte é energia, desejo, coragem e o jeito de agir. Em Capricórnio ele está exaltado, ou seja, muito à vontade: age com disciplina, estratégia e persistência. Na casa 8, sua força aparece nas situações intensas e nas transformações.',x:'Marte está a só 1°12\' da Lua: quando você sente, você já quer agir. Faz quadratura com o Sol e oposição com Júpiter.'},
+{id:'jup',n:'Júpiter',g:'♃',s:3,d:13,m:21,ws:2,pl:1,t:'Júpiter é expansão, generosidade, sorte e fé. Em Câncer ele está exaltado: cresce pelo cuidado, pelo acolhimento e pelos laços afetivos. Na casa 2 (signo inteiro), favorece os recursos próprios e a autoestima.',x:'No Placidus, Júpiter fica na casa 1, porque está a poucos minutos antes da cúspide da casa 2 (14°08\' Câncer). Faz um trígono quase exato com o Meio do Céu (0°06\').'},
+{id:'sat',n:'Saturno',g:'♄',s:2,d:14,m:57,ws:1,pl:12,t:'Saturno é estrutura, limite, tempo e maturidade. Em Gêmeos, pede foco à mente curiosa e seriedade com a palavra. Colado no Ascendente, dá um ar responsável e mais velho desde cedo, e costuma ficar mais leve e sábio com os anos.',x:'No dia do seu nascimento Saturno estava quase parado, prestes a ficar retrógrado. Planetas "estacionários" ficam mais intensos. No Placidus ele cai na casa 12, porque está 1°55\' antes do Ascendente, mas muitos astrólogos consideram que um planeta tão perto do Ascendente age como se estivesse na casa 1.'},
+{id:'ura',n:'Urano',g:'♅',s:10,d:21,m:25,ws:9,pl:9,r:1,t:'Urano é mudança, originalidade e liberdade. Em Aquário ele está em casa. Na casa 9, traz uma visão de mundo independente e curiosidade por saberes fora do comum (como a astrologia!).',x:'Urano, Netuno e Plutão andam devagar, então são parecidos para toda a sua geração. O que é pessoal é a casa e os aspectos: aqui, trígonos com Mercúrio, Saturno e o Ascendente.'},
+{id:'net',n:'Netuno',g:'♆',s:10,d:6,m:8,ws:9,pl:8,r:1,t:'Netuno é sonho, imaginação, espiritualidade e ideais. Em Aquário, sonha com um mundo mais justo e coletivo. Na casa 9, a fé e a filosofia ganham um tom poético.',x:'Faz trígono com o Sol (4°01\'): sensibilidade e ideais ajudam a sua identidade a brilhar. No Placidus, Netuno fica na casa 8.'},
+{id:'plu',n:'Plutão',g:'♇',s:8,d:12,m:49,ws:7,pl:6,t:'Plutão é transformação, poder e profundidade. Em Sagitário é geracional. Na casa 7, as relações próximas podem ser um lugar de mudanças intensas e de crescimento.',x:'Plutão faz oposição a Saturno e ao Ascendente, e quadratura ao Meio do Céu (0°26\'). É um eixo forte do seu mapa. No Placidus ele fica na casa 6.'},
+{id:'nn',n:'Nodo Norte',g:'☊',s:3,d:1,m:32,ws:2,pl:1,r:1,t:'Os nodos lunares mostram um eixo de crescimento. O Nodo Norte em Câncer aponta para o cuidado, a vulnerabilidade e a nutrição, e na casa 2 para construir valor próprio. O Nodo Sul, do lado oposto, fica em Capricórnio na casa 8: o conhecido, o controle, que dá conforto mas pode prender.',x:'Usamos o nodo médio. O nodo "verdadeiro" pode diferir um pouco em grau. Faz quadratura quase exata com o Sol (0°34\').'},
+{id:'lil',n:'Lilith (média)',g:'⚸',s:11,d:3,m:43,ws:10,pl:9,t:'Lilith (Lua Negra) é um ponto, não um planeta: fala do que é selvagem, reprimido ou que não aceita ser domesticado. Em Peixes na casa 10, pode tocar a imagem pública e a vontade de ser vista sem máscaras.',x:'Aqui usamos a Lilith média, escolha sua para o curso: é a versão mais usada hoje e o padrão do Astro-Seek e do Astro.com. A Lilith "verdadeira" (ou osculadora) pode cair em outro grau, então não estranhe se outro site mostrar uma posição diferente. É uma técnica moderna, e muitos astrólogos tradicionais não a usam.'},
+{id:'qui',n:'Quíron',g:'⚷',s:8,d:23,m:30,ws:7,pl:7,t:'Quíron é a "ferida que cura": um lugar sensível que, trabalhado, vira sabedoria para ajudar os outros. Em Sagitário na casa 7, toca as crenças, o sentido da vida e as parcerias.',x:'Quíron é um asteroide (centauro) usado principalmente na astrologia moderna.'},
+{id:'pf',n:'Parte da Fortuna',g:'⊗',s:11,d:8,m:44,ws:10,pl:9,t:'A Parte da Fortuna é um ponto calculado a partir do Ascendente, do Sol e da Lua. Fala de bem-estar, corpo e circunstâncias favoráveis. Em Peixes na casa 10, sugere que a sua sorte se liga à vocação e ao que você mostra ao mundo.',x:'Você nasceu à noite (Sol abaixo do horizonte), e a fórmula da Fortuna muda entre mapas de dia e de noite. Alguns programas usam sempre a fórmula diurna, então outras fontes podem mostrar outro grau.'},
+{id:'vx',n:'Vértex',g:'Vx',s:6,d:6,m:36,ws:5,pl:4,t:'O Vértex é um ponto moderno associado a encontros e acontecimentos que parecem "do destino". Em Libra na casa 5, aponta para relações e criações marcantes.',x:'É um ponto secundário: bom para curiosidade, não para conclusões.'},
+{id:'mc',n:'Meio do Céu',g:'MC',s:11,d:13,m:15,ws:10,pl:10,t:'O Meio do Céu é o ponto mais alto do mapa: carreira, vocação e reputação. Em Peixes, a vocação pede imaginação, empatia, arte e cuidado com as pessoas.',x:'No seu mapa o MC cai na casa 10 nos dois sistemas, o que nem sempre acontece no signo inteiro. Ele faz trígono quase exato com Júpiter e quadraturas com Plutão e Saturno.'}];
+P.forEach(p=>p.lon=p.s*30+p.d+p.m/60);
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const AT={conj:{n:'Conjunção',g:'☌',c:'var(--conj)',col:'#9A6B1F',t:'Os dois pontos estão juntos e falam ao mesmo tempo: as energias se fundem e se intensificam.'},opos:{n:'Oposição',g:'☍',c:'var(--opos)',col:'#A8452E',t:'Os pontos estão em lados opostos: uma polaridade que pede equilíbrio e aparece muito nas relações.'},quad:{n:'Quadratura',g:'□',c:'var(--quad)',col:'#D08A3A',t:'Um ângulo de 90°: tensão e atrito que movem, como um desafio que faz crescer.'},trig:{n:'Trígono',g:'△',c:'var(--trig)',col:'#4F7C7A',t:'Um ângulo de 120°, no mesmo elemento: fluxo, facilidade, talento natural.'},sext:{n:'Sextil',g:'⚹',c:'var(--sext)',col:'#7A8450',t:'Um ângulo de 60°: uma oportunidade que se abre quando você dá o primeiro passo.'}};
+const A=[
+['lua','mar','conj',"1°12'",'Emoção e ação andam coladas: quando algo te toca, você já quer resolver. Dá muita determinação, e pede atenção para não reagir rápido demais.'],
+['sat','asc','conj',"1°55'",'Saturno no Ascendente: você se apresenta com seriedade, responsabilidade e certa reserva. Com o tempo, isso vira autoridade tranquila.'],
+['sat','plu','opos',"2°08'",'Estrutura contra transformação: o desejo de controlar e a necessidade de deixar mudar. Um eixo de força interior.'],
+['plu','asc','opos',"4°03'",'O outro (casa 7) pode trazer encontros intensos que transformam o seu jeito de ser.'],
+['lua','jup','opos',"3°06'",'Entre a emoção contida (Capricórnio) e a vontade de acolher e se expandir (Câncer). Aprender a equilibrar dar e se proteger.'],
+['mar','jup','opos',"4°19'",'Energia de ação contra o impulso de fazer tudo grande. Pode trazer entusiasmo e também exagero.'],
+['sol','mar','quad',"6°55'",'Atrito entre o jeito libriano de buscar harmonia e um Marte que quer agir com firmeza. Força para defender o que é justo.'],
+['sol','lua','quad',"8°08'",'É a Lua quarto crescente: vontade e necessidade puxam em direções diferentes, e isso gera movimento e crescimento.'],
+['sol','net','trig',"4°01'",'Sensibilidade e imaginação fluem a favor da sua identidade. Inspiração artística e ideais.'],
+['ven','lua','trig',"5°20'",'Em Terra: afeto e emoção se entendem. Você se sente bem cuidando de forma concreta.'],
+['ven','mar','trig',"4°07'",'Desejo e afeto em harmonia, com um tom prático e leal.'],
+['mer','ura','trig',"6°01'",'Mente rápida e original: ideias que aparecem de repente e conexões inesperadas.'],
+['sat','ura','trig',"6°27'",'Tradição e inovação colaboram: você consegue dar forma concreta a ideias novas.'],
+['asc','ura','trig',"4°31'",'Um jeito de ser um pouco fora do padrão, livre e curioso.'],
+['mc','jup','trig',"0°06'",'Quase exato! Generosidade e cuidado ajudam a sua vocação e a sua reputação a crescerem.'],
+['mc','plu','quad',"0°26'",'Muito exato: a carreira pode passar por transformações profundas e pede que você use bem o próprio poder.'],
+['mc','sat','quad',"1°42'",'Responsabilidade e esforço na construção da carreira: o reconhecimento vem com tempo e consistência.'],
+['mc','lua','sext',"3°00'",'As emoções e a vocação se ajudam: cuidar das pessoas pode fazer parte do seu caminho.'],
+['nn','sol','quad',"0°34'",'O crescimento (Nodo Norte) pede algo diferente do que o Sol faz naturalmente. Um ponto de virada importante.'],
+['nn','mer','trig',"4°05'",'A comunicação ajuda no seu caminho de crescimento.'],
+['nn','ven','sext',"3°22'",'O afeto e o cuidado prático abrem portas para o seu crescimento.'],
+['nn','lua','opos',"8°42'",'A Lua em Capricórnio está perto do Nodo Sul: o hábito de se conter é conhecido; o caminho é aprender a se nutrir.']
+].map(([a,b,t,o,x],i)=>({i,a,b,t,o,x}));
+
+const yt=id=>'https://www.youtube.com/watch?v='+id;
+const ys=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const W=[
+{t:'O mapa e a história',main:[['How to read a birth chart, step by step',yt('PSV78Q1_eUY')],['Sun vs Moon vs Rising',yt('4EN6kPObYx4')]],ex:[['The History of Astrology in 10 Minutes (The Astrology Podcast)',yt('hqvySFASbkc')],['História da Astrologia na Antiguidade (Glauber Silveira)',yt('2WhaFH4xorc')],['O que é o mapa astral? (Conscientize Astrologia)',yt('0LMYFM3LkLE')]],act:'Escrever o que Sol, Lua e Ascendente parecem dizer.',map:['sol','lua','asc']},
+{t:'Planetas',main:[['Role of planets in astrology',yt('UBWX0xIlUH8')]],ex:[['Moon sign meanings',yt('GOHo_4dS8_g')],['Retrograde planets',yt('mUe5MquwPfQ')],['Introdução aos Planetas (Conscientize Astrologia)',yt('bNtOG0cAZyM')],['Todos os planetas (busca)',ys('todos os planetas astrologia')]],act:'Uma palavra minha para cada planeta.',map:['mer','sat','ura']},
+{t:'Signos',main:[['Zodiac signs explained (Astrology 101)',yt('wslKaOHXotY')],['Cardinal vs fixed vs mutable',yt('IvtmHgzTZlQ')]],ex:[['O vídeo da Maren sobre Libra',yt('F9eNOBfz0Kg')],['Elementos astrológicos (busca)',ys('elementos astrológicos astrologia')],['Cardinal, fixo e mutável (busca)',ys('cardinal fixo e mutável astrologia')]],act:'Uma frase para cada planeta no seu signo, e qual elemento domina.',map:['sol','ven','mar']},
+{t:'Casas e aspectos',main:[['Whole sign houses',yt('11xAWB4cZPA')],['How to read aspects for beginners',yt('OFIaIcPPQzY')]],ex:[['Empty houses',yt('VpG9b4dc2rg')],['O significado de cada casa (AstroLife)',yt('AfrtjZgxf6s')],['Como ler os aspectos (busca)',ys('como ler os aspectos astrologia')]],act:'A casa de cada planeta e 3 aspectos descritos.',map:['A0','A1','A14']},
+{t:'Juntar tudo',main:[['What your ascendant ruler really says',yt('f4Sg_1u7ih0')]],ex:[['North + South Node',yt('pcbOEeuCgFY')],['How to explain astrology to skeptics (busca)',ys('maren altman how to explain astrology to skeptics')],['Como ler o mapa astral, para iniciantes (astromasumi)',yt('4G_hoF2i9NM')]],act:'Um "retrato do meu mapa" em 1 página, e começar o ensaio.',map:['mer','nn','mc']}];
+
+// Edite aqui para acrescentar anotações do curso (as mais novas no topo).
+const NOTAS=[
+{data:'11/12/2026',sem:'Antes de começar',txt:'Decidido: Lilith média (3°43\' Peixes, casa 10 no signo inteiro, casa 9 no Placidus), padrão do Astro-Seek e do Astro.com.'},
+{data:'11/12/2026',sem:'Antes de começar',txt:'Painel criado com o mapa conferido no Astro-Seek. Sistema principal: signo inteiro, com Placidus anotado ao lado.'}];
+
+const STUD=[
+{t:'A Lua colada em Marte',d:'Conjunção de 1°12\' em Capricórnio.',go:'A0'},
+{t:'Saturno em cima do Ascendente',d:'Quase estacionário no dia do nascimento.',go:'A1'},
+{t:'O regente Mercúrio',d:'Em Libra, na casa 5.',go:'mer'},
+{t:'Muito Ar e cardinal',d:'Pouco Fogo e pouca Água.',go:'#equilibrio'}];
+
+const RES=[
+['Canal da Maren Altman (fonte principal)','https://www.youtube.com/@marenaltman'],
+['The Astrology Podcast, de Chris Brennan (história)',ys('The Astrology Podcast Chris Brennan')],
+['Conscientize Astrologia',ys('Conscientize Astrologia')],
+['AstroLife',ys('AstroLife astrologia')],
+['astromasumi',ys('astromasumi')],
+['Astro-Seek, para gerar e conferir o mapa','https://horoscopes.astro-seek.com/birth-chart-horoscope-online'],
+['Livro opcional (pago): Curso Básico de Astrologia, Vol. 1, de March e McEvers',null]];
+
+let HS='ws',SEL=null,SHOWASP=true,FILT='all';
+const fmt=p=>p.d+'°'+String(p.m).padStart(2,'0')+"' "+SIGNS[p.s].n+(p.r?' (R)':'');
+const house=p=>HS==='ws'?p.ws:p.pl;
+const ASC=byId.asc.lon,C=300;
+const ang=l=>(180+l-ASC)*Math.PI/180;
+const pt=(r,l)=>[C+r*Math.cos(ang(l)),C-r*Math.sin(ang(l))];
+const f=n=>n.toFixed(2);
+function sector(r1,r2,a,b){let d=((b-a)%360+360)%360;const L=d>180?1:0;const[x1,y1]=pt(r2,a),[x2,y2]=pt(r2,a+d),[x3,y3]=pt(r1,a+d),[x4,y4]=pt(r1,a);
+return `M${f(x1)} ${f(y1)}A${r2} ${r2} 0 ${L} 0 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${r1} ${r1} 0 ${L} 1 ${f(x4)} ${f(y4)}Z`}
+const ELC={Fogo:'#B85C38',Terra:'#6F8F72',Ar:'#B0812A',Água:'#4F7C7A'};
+const cusps=()=>HS==='ws'?[...Array(12)].map((_,i)=>(byId.asc.s+i)%12*30):PCUSP;
+
+function spread(){const s=P.map(p=>({p,a:p.lon})).sort((x,y)=>x.a-y.a);const min=7.5;
+for(let k=0;k<60;k++){let moved=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];let d=((b.a-a.a)%360+360)%360;if(d<min){const push=(min-d)/2;a.a-=push;b.a+=push;moved=1}}if(!moved)break}
+s.forEach(o=>o.p.da=o.a)}
+spread();
+
+function drawWheel(){
+const R0=292,R1=252,R2=182,R3=150;let h='';
+h+=`<circle cx="300" cy="300" r="${R0}" fill="#EFE3CA" stroke="#B9A47A"/>`;
+SIGNS.forEach((s,i)=>{const mid=i*30+15;const[x,y]=pt(272,mid);
+h+=`<g class="sign hit" data-k="S${i}" tabindex="0" role="button" aria-label="${s.n}"><path d="${sector(R1,R0,i*30,i*30+30)}" fill="${ELC[s.el]}" fill-opacity="${SEL==='S'+i?.45:.13}" stroke="#B9A47A"/><text class="gl" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="22" fill="${ELC[s.el]}">${s.g+VS}</text></g>`});
+for(let d=0;d<360;d+=5){const[x1,y1]=pt(R1,d),[x2,y2]=pt(R1-(d%10?4:7),d);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#A8926A" stroke-width="1"/>`}
+h+=`<circle cx="300" cy="300" r="${R2}" fill="#F3E8D0" stroke="#B9A47A"/>`;
+const cs=cusps();
+cs.forEach((c,i)=>{const n=cs[(i+1)%12];const d=((n-c)%360+360)%360;const[x,y]=pt(166,c+d/2);
+h+=`<g class="house hit" data-k="H${i+1}" tabindex="0" role="button" aria-label="Casa ${i+1}"><path d="${sector(R3,R2,c,n)}" fill="#B85C38" fill-opacity="${SEL==='H'+(i+1)?.4:.04}" stroke="none"/><text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#5A4733">${i+1}</text></g>`;
+const ax=(i===0||i===9||i===3||i===6)&&HS==='pl';const[x1,y1]=pt(R3,c),[x2,y2]=pt(HS==='pl'?R1:R2,c);
+h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${ax?'#9A6B1F':'#B9A47A'}" stroke-width="${ax?2:1}" pointer-events="none"/>`});
+h+=`<circle cx="300" cy="300" r="${R3}" fill="#F5EBD7" stroke="#B9A47A"/>`;
+// eixos Asc/Desc e MC/IC reais
+[['asc',0],['mc',0]].forEach(([id])=>{const l=byId[id].lon;const[x1,y1]=pt(R1,l),[x2,y2]=pt(R1,l+180);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#9A6B1F" stroke-opacity=".35" stroke-dasharray="4 5" pointer-events="none"/>`});
+if(SHOWASP)A.forEach(a=>{if(FILT!=='all'&&FILT!==a.t)return;const[x1,y1]=pt(R3-4,byId[a.a].lon),[x2,y2]=pt(R3-4,byId[a.b].lon);const on=SEL==='A'+a.i;const dim=SEL&&SEL[0]!=='A'&&SEL[0]!=='S'&&SEL[0]!=='H'&&SEL!==a.a&&SEL!==a.b;
+h+=`<g class="hit" data-k="A${a.i}" tabindex="0" role="button" aria-label="${byId[a.a].n} ${AT[a.t].n} ${byId[a.b].n}"><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="transparent" stroke-width="10"/><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${AT[a.t].col}" stroke-width="${on?3:1.4}" stroke-opacity="${dim?.12:on?1:.7}"/></g>`});
+P.forEach(p=>{const[tx1,ty1]=pt(R1,p.lon),[tx2,ty2]=pt(R1-10,p.lon),[gx,gy]=pt(226,p.da),[dx,dy]=pt(200,p.da),[lx,ly]=pt(R1-12,p.lon),[lx2,ly2]=pt(240,p.da);const on=SEL===p.id;const txt=p.g.length>1;
+h+=`<g class="hit" data-k="${p.id}" tabindex="0" role="button" aria-label="${p.n}"><line x1="${f(tx1)}" y1="${f(ty1)}" x2="${f(tx2)}" y2="${f(ty2)}" stroke="#9A6B1F" stroke-width="2"/><line x1="${f(lx)}" y1="${f(ly)}" x2="${f(lx2)}" y2="${f(ly2)}" stroke="#9A6B1F" stroke-opacity=".3"/>${on?`<circle cx="${f(gx)}" cy="${f(gy)}" r="17" fill="#B85C38" fill-opacity=".3" stroke="#B85C38"/>`:''}<circle cx="${f(gx)}" cy="${f(gy)}" r="16" fill="transparent"/><text class="${txt?'':'gl'}" x="${f(gx)}" y="${f(gy)}" text-anchor="middle" dominant-baseline="central" font-size="${txt?13:21}" font-weight="${txt?800:400}" fill="${on?'#2E2418':'#2E2418'}">${txt?p.g:p.g+VS}</text><text x="${f(dx)}" y="${f(dy)}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#7A6650">${p.d}°</text></g>`});
+$('#wheel').innerHTML=h}
+
+function inSign(i){return P.filter(p=>p.s===i)}
+function inHouse(n){return P.filter(p=>house(p)===n)}
+const relBtns=list=>list.length?`<div class="rel">${list.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')}</div>`:'';
+function panel(){let h='';const k=SEL;
+if(!k){h=`<div class="kind">Comece por aqui</div><h3>Libra, Capricórnio e Gêmeos</h3><p>O seu Big 3: <b>Sol em Libra</b>, <b>Lua em Capricórnio</b> e <b>Ascendente em Gêmeos</b>. O regente do mapa é Mercúrio, em Libra, na casa 5, e você nasceu numa Lua quarto crescente.</p><p>Toque em qualquer parte da roda: os símbolos coloridos de fora são os signos, os números são as casas e as linhas do meio são os aspectos.</p><p class="note">Linhas: <span class="dot" style="background:#9A6B1F"></span>conjunção <span class="dot" style="background:#A8452E"></span>oposição <span class="dot" style="background:#D08A3A"></span>quadratura <span class="dot" style="background:#4F7C7A"></span>trígono <span class="dot" style="background:#7A8450"></span>sextil</p>`}
+else if(k[0]==='S'){const i=+k.slice(1),s=SIGNS[i];const wsH=((i-byId.asc.s)%12+12)%12+1;const ps=inSign(i);
+h=`<div class="kind">Signo</div><h3>${s.g+VS} ${s.n}</h3><p class="pos">${s.el} · ${s.mod} · regente: ${s.rul}</p><p>${s.t}</p><p>No signo inteiro, ${s.n} é a sua <b>casa ${wsH}</b>: ${HOUSES[wsH-1].charAt(0).toLowerCase()+HOUSES[wsH-1].slice(1)}</p><p>${ps.length?'Aqui no seu mapa: '+ps.map(p=>p.n).join(', ')+'.':'Nenhum ponto do seu mapa está neste signo. Ele continua importante pela casa que ocupa e pelo planeta que o rege.'}</p>${relBtns(ps.map(p=>[p.id,p.n]))}`}
+else if(k[0]==='H'){const n=+k.slice(1);const ps=inHouse(n);const cs=cusps();let cuspTxt;
+if(HS==='ws')cuspTxt=`No signo inteiro, a casa ${n} é o signo inteiro de <b>${SIGNS[(byId.asc.s+n-1)%12].n}</b>.`;else{const c=cs[n-1];const si=Math.floor(c/30);cuspTxt=`No Placidus, a cúspide da casa ${n} está a <b>${Math.floor(c%30)}° de ${SIGNS[si].n}</b>.`}
+const other=P.filter(p=>(HS==='ws'?p.pl:p.ws)===n);
+h=`<div class="kind">Casa · ${HS==='ws'?'signo inteiro':'Placidus'}</div><h3>Casa ${n}</h3><p>${HOUSES[n-1]}</p><p>${cuspTxt}</p><p>${ps.length?'Pontos nesta casa: '+ps.map(p=>p.n).join(', ')+'.':'Casa vazia: isso não quer dizer que o tema não importa. Olhe para o signo e para o planeta que rege essa casa (um assunto da semana 4).'}</p>${relBtns(ps.map(p=>[p.id,p.n]))}${other.map(p=>p.id).join()!==ps.map(p=>p.id).join()?`<p class="note">No ${HS==='ws'?'Placidus':'signo inteiro'}, a casa ${n} teria: ${other.length?other.map(p=>p.n).join(', '):'nenhum ponto'}.</p>`:''}`}
+else if(k[0]==='A'){const a=A[+k.slice(1)],T=AT[a.t];
+h=`<div class="kind" style="color:${T.col}">Aspecto · ${T.n}</div><h3>${byId[a.a].n} ${T.g+VS} ${byId[a.b].n}</h3><p class="pos">Orbe ${a.o}</p><p>${a.x}</p><p class="note">${T.n}: ${T.t}</p>${relBtns([[a.a,byId[a.a].n],[a.b,byId[a.b].n]])}`}
+else{const p=byId[k];const as=A.filter(a=>a.a===k||a.b===k);
+h=`<div class="kind">${['asc','mc'].includes(k)?'Ângulo':['nn','lil','pf','vx','qui'].includes(k)?'Ponto':'Planeta'}</div><h3>${p.g.length>1?p.g:p.g+VS} ${p.n}</h3><p class="pos">${fmt(p)} · casa ${p.ws} (signo inteiro) · casa ${p.pl} (Placidus)</p><p>${p.t}</p>${p.x?`<p class="note">${p.x}</p>`:''}${relBtns([['S'+p.s,SIGNS[p.s].n],['H'+house(p),'Casa '+house(p)],...as.map(a=>['A'+a.i,AT[a.t].n+' '+byId[a.a===k?a.b:a.a].n])])}`}
+$('#panel').innerHTML=h}
+
+function table(){$('#tab tbody').innerHTML=P.map(p=>`<tr data-k="${p.id}" class="${SEL===p.id?'sel':''}"><td class="g">${p.g.length>1?'':p.g+VS}</td><td>${p.n}</td><td>${fmt(p)}</td><td class="${HS==='ws'?'hl':''}">${p.ws}</td><td class="${HS==='pl'?'hl':''}">${p.pl}</td></tr>`).join('')}
+
+function aspects(){$('#aspf').innerHTML=[['all','Todos']].concat(Object.entries(AT).map(([k,v])=>[k,v.n])).map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${FILT===k}">${l}${k==='all'?'':' ('+A.filter(a=>a.t===k).length+')'}</button>`).join('');
+$('#asps').innerHTML=A.filter(a=>FILT==='all'||a.t===FILT).map(a=>`<button class="asp ${SEL==='A'+a.i?'sel':''}" data-k="A${a.i}"><b><span class="dot" style="background:${AT[a.t].col}"></span>${byId[a.a].n} ${AT[a.t].n.toLowerCase()} ${byId[a.b].n}</b><small>Orbe ${a.o}</small></button>`).join('')}
+
+function balance(){const pl=['sol','lua','mer','ven','mar','jup','sat','ura','net','plu'].map(i=>byId[i]);
+const bars=(key,order,cols)=>order.map(o=>{const ps=pl.filter(p=>SIGNS[p.s][key]===o);return `<div class="row"><span>${o}</span><div class="track"><div class="fill" style="width:${ps.length*10}%;background:${cols[o]}"></div></div><span class="n">${ps.length}</span><span class="who">${ps.map(p=>p.n).join(', ')||'nenhum planeta'}</span></div>`}).join('');
+$('#els').innerHTML=bars('el',['Ar','Terra','Água','Fogo'],ELC);
+$('#mods').innerHTML=bars('mod',['Cardinal','Mutável','Fixo'],{Cardinal:'#B85C38',Mutável:'#A7B88A',Fixo:'#C9973E'})}
+
+function weeks(){const lab=k=>k[0]==='A'&&k.length<4?byId[A[+k.slice(1)].a].n+' '+AT[A[+k.slice(1)].t].n.toLowerCase()+' '+byId[A[+k.slice(1)].b].n:byId[k].n;
+$('#weeks').innerHTML=W.map((w,i)=>`<article class="week"><div class="num">${i+1}</div><div><h3>${w.t}</h3><p class="tag">Vídeos principais</p><ul>${w.main.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('')}</ul><p class="tag">Extras</p><ul>${w.ex.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('')}</ul><div class="act"><b>Atividade:</b> ${w.act}</div><div class="rel map">No seu mapa: ${w.map.map(k=>`<button class="chip" style="min-height:36px;padding:5px 12px;font-size:14px" data-k="${k}">${lab(k)}</button>`).join(' ')}</div></div></article>`).join('')}
+
+function rest(){$('#notes').innerHTML=NOTAS.map(n=>`<div class="notecard"><div class="meta">${n.data} · ${n.sem}</div><p>${n.txt}</p></div>`).join('');
+$('#studies').innerHTML=STUD.map(s=>`<button class="asp" data-k="${s.go}"><b>${s.t}</b><small>${s.d}</small></button>`).join('');
+$('#res').innerHTML=RES.map(([t,u])=>`<li>${u?`<a href="${u}">${t}</a>`:t}</li>`).join('');
+$('#big3').innerHTML=[['sol','Sol','Libra'],['lua','Lua','Capricórnio'],['asc','Ascendente','Gêmeos'],['mer','Regente','Mercúrio']].map(([k,l,s])=>`<button data-k="${k}">${l}<b>${s}</b></button>`).join('')}
+
+function render(){drawWheel();panel();table();aspects()}
+function select(k,scroll){if(k[0]==='#'){location.hash=k.slice(1);return}if($('#v-mapa').hidden){history.pushState(null,'','#mapa');route();scroll=true}SEL=SEL===k&&!scroll?null:k;render();if(scroll)$('#roda').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t){const inWheel=t.closest('#wheel');const inPanel=t.closest('#panel');select(t.dataset.k,!inWheel&&!inPanel);if(inPanel){SEL=t.dataset.k;render()}return}
+const fb=e.target.closest('[data-f]');if(fb){FILT=fb.dataset.f;render()}});
+$('#wheel').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.k){e.preventDefault();select(e.target.dataset.k)}});
+const setHS=v=>{HS=v;$('#hs-ws').setAttribute('aria-pressed',v==='ws');$('#hs-pl').setAttribute('aria-pressed',v==='pl');try{localStorage.setItem('hs',v)}catch(_){}render()};
+$('#hs-ws').onclick=()=>setHS('ws');$('#hs-pl').onclick=()=>setHS('pl');
+$('#hs-asp').onclick=()=>{SHOWASP=!SHOWASP;$('#hs-asp').setAttribute('aria-pressed',SHOWASP);drawWheel()};
+const dr=$('#draft');try{dr.value=localStorage.getItem('draft')||''}catch(_){}
+dr.addEventListener('input',()=>{try{localStorage.setItem('draft',dr.value)}catch(_){}});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(dr.value);$('#copied').textContent='Copiado!'}catch(_){$('#copied').textContent='Não consegui copiar; selecione o texto e copie à mão.'}};
+// céu estrelado
+{let s='';let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){s+=`<circle cx="${(rnd()*100).toFixed(2)}%" cy="${(rnd()*100).toFixed(2)}%" r="${(rnd()*1.3+.3).toFixed(2)}" fill="#C9973E" class="${i%4?'':'twinkle'}" opacity="${(rnd()*.3+.12).toFixed(2)}" style="animation-delay:${(rnd()*4).toFixed(1)}s"/>`}$('#sky').setAttribute('width','100%');$('#sky').setAttribute('height','100%');$('#sky').innerHTML=s}
+try{const v=localStorage.getItem('hs');if(v==='pl'){HS='pl';$('#hs-ws').setAttribute('aria-pressed',false);$('#hs-pl').setAttribute('aria-pressed',true)}}catch(_){}
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const dlong=s=>{const[y,m,d]=s.split('-').map(Number);return d+' de '+MES[m-1]+(y!==+TR.gerado.slice(0,4)?' de '+y:'')};
+const dshort=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MES[m-1].slice(0,3)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TG={sol:'☉',lua:'☽',mer:'☿',ven:'♀',mar:'♂',jup:'♃',sat:'♄',ura:'♅',net:'♆',plu:'♇'};
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const diaSem=s=>DIAS[new Date(s+'T12:00:00').getDay()];
+const seu=(k,n)=>(k==='lua'||k==='ven'?'a sua ':'o seu ')+n;
+const TOM={conj:'Tudo mais intenso',opos:'Pede equilíbrio',quad:'Um atrito que move',trig:'Flui com facilidade',sext:'Uma porta aberta'};
+// Desenha a Lua na fase certa. e = distância Lua-Sol em graus (0 nova, 90 crescente, 180 cheia).
+function lua(cx,cy,r,e,luz,sombra,traco){const c=Math.cos(e*Math.PI/180),cresce=e<180,rx=Math.abs(c)*r;
+const s1=cresce?1:0,s2=(c>0)===cresce?0:1;
+return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${sombra}" stroke="${traco}" stroke-width="${r>30?1:.8}"/><path d="M${cx} ${cy-r}A${r} ${r} 0 0 ${s1} ${cx} ${cy+r}A${f(rx)} ${r} 0 0 ${s2} ${cx} ${cy-r}Z" fill="${luz}"/>`}
+const nomeFase=e=>e<12||e>348?'Lua nova':e<78?'Lua crescente':e<102?'Quarto crescente':e<168?'Crescente gibosa':e<192?'Lua cheia':e<258?'Minguante gibosa':e<282?'Quarto minguante':'Lua minguante';
+// Paisagem em aguada: colinas que somem na névoa, com a Lua do dia.
+function cena(e){const g=(id,c,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="${b}"/></linearGradient>`;
+return `<svg viewBox="0 0 400 310" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${g('ga','#A7B88A',.75,.05)}${g('gb','#6F8F72',.72,.04)}${g('gc','#7A8450',.6,0)}${g('gd','#4F6B52',.8,.02)}<radialGradient id="gh"><stop offset="0" stop-color="#C9973E" stop-opacity=".30"/><stop offset="1" stop-color="#C9973E" stop-opacity="0"/></radialGradient><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5EBD7" stop-opacity="0"/><stop offset="1" stop-color="#F5EBD7"/></linearGradient></defs>
+<circle cx="262" cy="112" r="120" fill="url(#gh)"/>${lua(262,112,50,e,'#B85C38','#EBDCC0','#C98F6E')}
+<path d="M0 214C38 196 58 160 92 158C120 157 134 186 168 192C204 198 226 168 262 172C304 176 330 204 400 186V310H0Z" fill="url(#ga)"/>
+<path d="M0 238C30 232 62 208 100 210C146 212 160 244 210 242C262 240 296 196 340 200C368 203 384 216 400 220V310H0Z" fill="url(#gb)"/>
+<path d="M0 262C60 238 110 262 170 264C240 266 280 236 400 256V310H0Z" fill="url(#gc)"/>
+<path d="M-10 276C16 246 34 236 52 236C76 236 96 268 150 290C176 300 200 306 220 310H-10Z" fill="url(#gd)"/>
+<g fill="none" stroke="#F5EBD7" stroke-linecap="round" stroke-width="3" opacity=".75"><path d="M150 206h92M176 214h44M286 232h84M20 226h58M42 233h70"/></g>
+<g fill="none" stroke="#C9973E" stroke-width="1" stroke-linecap="round" opacity=".8"><path d="M58 92h64M78 99h72M50 106h40M318 64h50M334 71h54"/></g>
+<g fill="none" stroke="#765548" stroke-width="1.3" stroke-linecap="round"><path d="M142 66q5-6 9 0q5-6 9 0M168 54q4-5 7 0q4-5 7 0M124 50q3-4 6 0q3-4 6 0"/></g>
+<rect y="262" width="400" height="48" fill="url(#gn)"/></svg>`}
+const elong=()=>((TR.agora.lua.lon-TR.agora.sol.lon)%360+360)%360;
+function linha(e){const T=AT[e.a];const fr=e.txt.split('. ');
+const when=e.exato?(e.exato[0]>=TR.gerado?'Exato em '+dlong(e.exato[0]):'Foi exato em '+dlong(e.exato[0])):e.prox_exato?'Próximo ponto exato em '+dlong(e.prox_exato):'';
+const pct=Math.max(6,100-e.orbe/2*100);
+return `<details class="lin"><summary><b>${esc(e.tn)} em ${esc(e.an)} com ${esc(seu(e.np,e.nn))}</b><small>${TOM[e.a]}${e.orbe<.3?', bem no ponto':''}</small></summary><div class="corpo"><span class="forca" title="Força"><i style="width:${pct}%;background:${T.col}"></i></span><p>${esc(fr.slice(0).join('. '))}</p><p>${esc(e.casa_txt)}</p><p class="tag">Orbe de ${e.orbe.toFixed(1).replace('.',',')}°, ${e.aplic?'se aproximando':'se afastando'}. ${when?when+'.':''}</p><button class="bt leve" data-k="${esc(e.np)}">Ver ${esc(seu(e.np,e.nn))} no mapa</button></div></details>`}
+const COR=e=>AT[e.k||e.a]?AT[e.k||e.a].col:({lua:'#9A8F86',sig:'#8C7A5B',fase:'#5A4733'})[e.k||e.tipo];
+function hojeISO(){return new Date(Date.now()-4*36e5).toISOString().slice(0,10)}
+function horo(){const D=TR.dica,e=elong();
+$('#h-cena').innerHTML=cena(e);
+$('#h-date').textContent=diaSem(TR.gerado)+', '+dlong(TR.gerado);$('#h-fase').textContent=nomeFase(e);
+$('#h-man').textContent=D.manchete;
+$('#h-fe').innerHTML=[['Faça',D.faca],['Evite',D.evite]].map(([t,l])=>`<div><h2>${t}</h2><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+$('#h-fonte').textContent='De onde vem: '+D.base+(D.base.includes('casa')?'':', com a Lua na sua casa '+TR.lua.ws)+'.';
+const velho=TR.gerado<hojeISO();$('#h-velho').hidden=!velho;if(velho)$('#h-velho').textContent='Este é o céu de '+dlong(TR.gerado)+'. O de hoje chega assim que o app conseguir atualizar.';
+$('#h-moon').innerHTML=`<p class="frase">Em ${esc(TR.lua.pos.split(' ').slice(1).join(' '))}, na sua casa ${TR.lua.ws}.</p><p>${esc(maiu(TR.lua.txt.split(': ').slice(1).join(': ')))}</p>`;
+const L=TR.ativos;$('#h-act').innerHTML=(L.slice(0,4).map(linha).join('')+(L.length>4?`<div id="h-mais" hidden>${L.slice(4).map(linha).join('')}</div><p><button class="bt leve" id="h-ver">Ver mais ${L.length-4}</button></p>`:''))||'<p>Nenhum trânsito forte hoje. Um dia mais tranquilo no céu.</p>';
+if($('#h-ver'))$('#h-ver').onclick=e=>{$('#h-mais').hidden=false;e.target.parentNode.remove()};
+const items=[...TR.proximos.map(e=>({d:e.exato[0],b:e.tn+' em '+e.an+' com '+seu(e.np,e.nn),t:TOM[e.a]})),...TR.entradas.map(e=>({d:e.data,b:e.tn+' entra em '+e.sig,t:'Na sua casa '+e.ws})),...TR.fases.map(e=>({d:e.data,b:e.tipo+' em '+e.pos.split(' ')[1],t:'Às '+e.hora+', na sua casa '+e.ws}))].filter(i=>i.d>TR.gerado).sort((a,b)=>a.d<b.d?-1:1).slice(0,6);
+$('#h-next').innerHTML=items.map(i=>`<li><span class="q">${dshort(i.d)}</span><span><b>${esc(i.b)}</b><small>${esc(i.t)}</small></span></li>`).join('');
+$('#h-tab').innerHTML=Object.values(TR.agora).map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.pos)}${p.r?' (R)':''}</td><td class="hl">${p.ws}</td><td>${p.pl}</td></tr>`).join('');
+$('#h-gen').textContent='Calculado para o meio-dia de '+dlong(TR.gerado)+' (UTC−4) com a biblioteca Astronomy Engine. Casas por signo inteiro. (R) quer dizer retrógrado.';
+drawSkyWheel()}
+const maiu=s=>s[0].toUpperCase()+s.slice(1);
+function drawSkyWheel(){const R0=292,R1=252;let h=`<circle cx="300" cy="300" r="${R0}" fill="#EFE3CA" stroke="#B9A47A"/>`;
+SIGNS.forEach((s,i)=>{const[x,y]=pt(272,i*30+15);h+=`<path d="${sector(R1,R0,i*30,i*30+30)}" fill="${ELC[s.el]}" fill-opacity=".13" stroke="#B9A47A"/><text class="gl" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="22" fill="${ELC[s.el]}">${s.g+VS}</text>`});
+h+=`<circle cx="300" cy="300" r="${R1}" fill="#F3E8D0" stroke="#B9A47A"/><circle cx="300" cy="300" r="160" fill="#F5EBD7" stroke="#B9A47A"/>`;
+for(let i=0;i<12;i++){const c=(byId.asc.s+i)%12*30;const[x1,y1]=pt(160,c),[x2,y2]=pt(R1,c);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#D2BD93"/>`;const[hx,hy]=pt(145,c+15);h+=`<text x="${f(hx)}" y="${f(hy)}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#7A6650">${i+1}</text>`}
+P.filter(p=>!['lil','pf','vx','qui'].includes(p.id)).forEach(p=>{const[x,y]=pt(180,p.da);const t=p.g.length>1;h+=`<text class="${t?'':'gl'}" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="${t?11:16}" font-weight="${t?800:400}" fill="#5A4733">${t?p.g:p.g+VS}</text>`});
+const tr=Object.entries(TR.agora).map(([k,v])=>({k,a:v.lon,l:v.lon})).sort((x,y)=>x.a-y.a);
+for(let n=0;n<60;n++){let m=0;for(let i=0;i<tr.length;i++){const a=tr[i],b=tr[(i+1)%tr.length];let d=((b.a-a.a)%360+360)%360;if(d<8){a.a-=(8-d)/2;b.a+=(8-d)/2;m=1}}if(!m)break}
+tr.forEach(o=>{const[x,y]=pt(226,o.a),[t1,t2]=pt(R1,o.l),[t3,t4]=pt(R1-8,o.l);h+=`<line x1="${f(t1)}" y1="${f(t2)}" x2="${f(t3)}" y2="${f(t4)}" stroke="#B85C38" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y)}" r="15" fill="#B85C38" fill-opacity=".18"/><text class="gl" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="20" fill="#B85C38">${TG[o.k]+VS}</text>`});
+TR.ativos.forEach(e=>{const n=byId[e.np];if(!n)return;const[x1,y1]=pt(158,TR.agora[e.tp].lon),[x2,y2]=pt(158,n.lon);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${AT[e.a].col}" stroke-opacity=".75" stroke-width="1.4"/>`});
+$('#skyw').innerHTML=h}
+function semana(){const S=TR.semana,exat=d=>d.ev.filter(e=>AT[e.k]&&e.tp).length;
+const best=S.reduce((b,d)=>exat(d)>exat(b)?d:b,S[0]);
+$('#s-lead').textContent=dshort(S[0].data)+' a '+dshort(S[S.length-1].data)+(exat(best)?`. O dia mais movimentado é ${best.dia}.`:'. Uma semana de céu calmo.');
+$('#s-texto').innerHTML=(TS.txt||[]).map((t,i)=>{if(i)return `<p>${esc(t)}</p>`;const k=t.search(/[.!?] /)+1;return `<p>${esc(t.slice(0,k||undefined))}</p>`+(k?`<p>${esc(t.slice(k+1))}</p>`:'')}).join('')+(TS.data!==TR.gerado?`<p class="tag">Texto de ${dlong(TS.data)}.</p>`:'');
+$('#s-luas').innerHTML=S.map((d,i)=>`<button data-dia="${i}" aria-label="${d.dia}, ${dshort(d.data)}, Lua em ${d.sig}" ${i?'':'aria-pressed="true"'}><span>${d.dia.slice(0,3)}</span><svg viewBox="0 0 30 30" aria-hidden="true">${lua(15,15,12,d.fase||0,'#B85C38','#EBDCC0','#C98F6E')}</svg><b>${+d.data.slice(8)}</b></button>`).join('');
+$('#s-days').innerHTML=S.map((d,i)=>`<article class="diario${d===best&&exat(d)?' pico':''}" id="dia-${i}"><header><b class="n">${+d.data.slice(8)}</b><span>${i?d.dia:'hoje, '+d.dia}${d===best&&exat(d)?', dia de destaque':''}</span></header><p class="frase">${esc(d.txt.replace(/^.*?: /,'').replace(/^./,c=>c.toUpperCase()))}</p><p class="tag">Lua em ${esc(d.sig)}, na sua casa ${d.ws}</p>${d.ev.length?`<ul>${d.ev.map(e=>`<li style="--c:${COR(e)}"><b>${esc(e.tp?PLN[e.tp]+' em '+AT[e.k].n.toLowerCase()+' com '+seu(e.np,PLN[e.np]):e.ti)}.</b> ${esc(e.tp?TOM[e.k]+'.':e.k==='lua'&&e.np?'Por algumas horas.':e.t)}</li>`).join('')}</ul>`:''}</article>`).join('');
+$('#s-bg').innerHTML=(TR.longos||[]).map(linha).join('')||'<p>Nenhum trânsito lento forte agora.</p>'}
+const PLN={sol:'Sol',lua:'Lua',mer:'Mercúrio',ven:'Vênus',mar:'Marte',jup:'Júpiter',sat:'Saturno',ura:'Urano',net:'Netuno',plu:'Plutão',asc:'Ascendente',mc:'Meio do Céu',nn:'Nodo Norte'};
+function mes(){const M=TR.mes,mais=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+$('#m-lead').textContent=dshort(TR.gerado)+' a '+dshort(mais(TR.gerado,30));
+const F=(TR.mes_foco||[]);$('#m-foco').textContent=F.length?`Em foco: ${F.length>1?F.slice(0,-1).join(', ')+' e '+F[F.length-1]:F[0]}. É por aí que a vida deve pedir mais atenção.`:'Um mês de céu calmo.';
+const li=e=>`<li class="${e.lento?'lento':''}"><span class="q">${dshort(e.data)}</span><span><b>${esc(e.np?PLN[e.tp]+' em '+AT[e.a].n.toLowerCase()+' com '+seu(e.np,PLN[e.np]):e.ti)}</b><small>${esc(e.tipo==='asp'?TOM[e.a]:e.tipo==='fase'?maiu(e.t.split(': ')[1]||e.t):e.t.slice(e.t.indexOf('a sua casa')).replace(/^a sua/,'A sua'))}</small></span></li>`;
+$('#m-key').innerHTML=M.filter(e=>e.tipo!=='asp'||e.lento).map(li).join('')||'<li>Sem grandes marcos neste mês.</li>';
+const wk={};M.forEach(e=>{const k=Math.floor((new Date(e.data)-new Date(TR.gerado))/864e5/7);(wk[k]=wk[k]||[]).push(e)});
+$('#m-weeks').innerHTML=Object.entries(wk).map(([k,L])=>`<h3>${dshort(mais(TR.gerado,7*k))} a ${dshort(mais(TR.gerado,7*k+6))}</h3><ul>${L.map(li).join('')}</ul>`).join('')}
+
+// ---------- Dados de nascimento: ficam só neste aparelho (localStorage), nunca são enviados ----------
+const CAMPOS=[['nome','Nome','text','todo'],['data','Data','date',''],['hora','Hora','time',''],['local','Cidade','text','todo']];
+function meus(editar){let d={};try{d=JSON.parse(localStorage.getItem('meus-dados')||'{}')}catch(_){}
+const tem=CAMPOS.some(([k])=>d[k]);const bx=$('#meus');
+if(tem&&!editar){const dt=d.data?d.data.split('-').reverse().join('/'):'';
+bx.innerHTML=`<h3></h3><p></p><p class="tag">Só neste aparelho. Não está na internet.</p><button class="bt leve" id="md-ed">Editar</button>`;
+bx.querySelector('h3').textContent=d.nome||'Meus dados';bx.querySelector('p').textContent=[dt,d.hora,d.local].filter(Boolean).join(', ');
+$('#md-ed').onclick=()=>meus(true);return}
+if(!editar){bx.innerHTML='<h3>Os seus dados, só para você</h3><p>Se quiser ver aqui o nome, a data, a hora e a cidade, digite neste aparelho. Nada disso vai para a internet.</p><button class="bt leve" id="md-ed">Adicionar</button>';$('#md-ed').onclick=()=>meus(true);return}
+bx.innerHTML=`<h3>Os seus dados, só para você</h3><div class="meus">${CAMPOS.map(([k,l,t,c])=>`<label class="${c}">${l}<input type="${t}" id="md-${k}" autocomplete="off"></label>`).join('')}</div><button class="bt" id="md-ok">Guardar no aparelho</button> <button class="bt leve" id="md-x">Apagar</button>`;
+CAMPOS.forEach(([k])=>$('#md-'+k).value=d[k]||'');
+$('#md-ok').onclick=()=>{const n={};CAMPOS.forEach(([k])=>{const v=$('#md-'+k).value.trim();if(v)n[k]=v});try{localStorage.setItem('meus-dados',JSON.stringify(n))}catch(_){}meus()};
+$('#md-x').onclick=()=>{try{localStorage.removeItem('meus-dados')}catch(_){}meus()}}
+
+// ---------- Lembrete diário (Web Push) ----------
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const repo=()=>location.hostname.endsWith('.github.io')?'https://github.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]:null;
+function avisos(){const bx=$('#h-push');let cod=null;try{cod=localStorage.getItem('push-codigo')}catch(_){}
+if(ios&&!instalado()){bx.innerHTML='<p>No iPhone, o lembrete só funciona com o app instalado. No Safari, toque em Compartilhar, depois em "Adicionar à Tela de Início", e abra o app por lá.</p>';return}
+if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){bx.innerHTML='<p>Este navegador não aceita notificações. No celular, instale o app e tente por lá.</p>';return}
+if(cod&&Notification.permission==='granted'){passos(cod);return}
+bx.innerHTML='<p>Se quiser, receba a dica do dia de manhã. É opcional e grátis.</p><button class="bt" id="p-on">Quero receber</button><p id="p-msg" role="status"></p>';
+$('#p-on').onclick=ativar}
+async function ativar(){const msg=t=>{const m=$('#p-msg');if(m)m.textContent=t};
+try{if(await Notification.requestPermission()!=='granted'){msg('Sem a permissão não dá para avisar. Você pode mudar isso nos ajustes do celular.');return}
+msg('Preparando…');const reg=await navigator.serviceWorker.ready;
+const velha=await reg.pushManager.getSubscription();if(velha)await velha.unsubscribe();
+const par=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+const pub=await crypto.subtle.exportKey('raw',par.publicKey),priv=(await crypto.subtle.exportKey('jwk',par.privateKey)).d;
+const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub});
+const cod=b64(new TextEncoder().encode(JSON.stringify({k:priv,s:sub.toJSON()})));
+try{localStorage.setItem('push-codigo',cod)}catch(_){}passos(cod)}catch(e){console.error(e);msg('Não consegui ativar neste aparelho. Tente de novo com internet.')}}
+function passos(cod){const r=repo();const bx=$('#h-push');
+bx.innerHTML=`<h3>Quase lá</h3><p>Falta entregar este código ao GitHub, uma única vez:</p><ol><li>Copie o código.</li><li>${r?`Abra <a href="${r}/settings/secrets/actions/new" target="_blank" rel="noopener">esta página do GitHub</a>.`:'No GitHub, abra Settings, Secrets and variables, Actions, New repository secret.'}</li><li>Em Name, escreva <b>PUSH_CODIGO</b>. Em Secret, cole o código e salve.</li></ol><textarea class="cod" readonly aria-label="Código do lembrete"></textarea><p><button class="bt" id="p-cp">Copiar código</button> <button class="bt leve" id="p-off">Desativar</button></p><p class="tag" id="p-msg" role="status">Trate este código como uma senha: não mande para ninguém. Se já fez isso, está tudo pronto.</p>`;
+bx.querySelector('textarea').value=cod;
+$('#p-cp').onclick=async()=>{try{await navigator.clipboard.writeText(cod);$('#p-msg').textContent='Copiado!'}catch(_){bx.querySelector('textarea').select();$('#p-msg').textContent='Selecione o código e copie à mão.'}};
+$('#p-off').onclick=async()=>{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(s)await s.unsubscribe();try{localStorage.removeItem('push-codigo')}catch(_){}avisos()}}
+
+// ---------- Navegação entre as telas ----------
+let atual=null;
+function route(){const h=location.hash;const v=h===''||h==='#horoscopo'?'horo':h==='#semana'?'sem':h==='#mes'?'mes':'mapa';
+for(const x of ['mapa','horo','sem','mes']){$('#v-'+x).hidden=x!==v;for(const p of ['#t-','#b-'])$(p+x).setAttribute('aria-current',x===v?'page':'false')}
+const alvo=v==='mapa'&&h!=='#mapa'&&/^#[\w-]+$/.test(h)?document.querySelector(h):null;
+if(alvo)alvo.scrollIntoView();else if(v!==atual)scrollTo(0,0);atual=v}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dia]');if(t){document.querySelectorAll('[data-dia]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#dia-'+t.dataset.dia).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+const a=e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener'}
+const s=e.target.closest('.tabbar a[aria-current=page]');if(s)scrollTo({top:0,behavior:'smooth'})});
+
+balance();weeks();rest();render();horo();semana();mes();meus();avisos();route();
+
+// ---------- App: abre offline e busca o céu novo quando volta para a tela ----------
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ultima=0;
+async function novidade(){if(document.hidden||TR.gerado>=hojeISO()||Date.now()-ultima<3e5)return;ultima=Date.now();
+try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/"gerado": ?"([\d-]+)"/);if(m&&m[1]>TR.gerado)location.reload()}catch(_){}}
+addEventListener('visibilitychange',novidade);addEventListener('online',novidade);
+}
+</script>
+</body>
+</html>
