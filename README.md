@@ -9,6 +9,7 @@ Um horóscopo diário pessoal que funciona como app de celular. Tudo é grátis 
 | `index.html` | O app inteiro: telas, cores e textos |
 | `transitos.py` | Calcula o céu do dia, a dica e o mês, e grava no `index.html` |
 | `texto_semana.py` | Monta a "energia da semana" com frases prontas |
+| `previsoes.py` | As previsões de cada dia: amor, trabalho, dinheiro e mais |
 | `textos.py` | As leituras profundas: planetas, Lua, casas e perguntas |
 | `notificar.py` | Envia o lembrete diário, se você ligar |
 | `manifest.webmanifest`, `icons/` | Nome, cores e ícone do app instalado |

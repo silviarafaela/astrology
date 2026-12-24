@@ -8,6 +8,7 @@ Escreve o bloco entre /*TR-INICIO*/ e /*TR-FIM*/ em index.html (mesma pasta).
 import sys, json, math, re, datetime as dt, pathlib
 import astronomy as a
 import textos as X
+import previsoes as V
 
 HERE = pathlib.Path(__file__).parent
 TZ = dt.timezone(dt.timedelta(hours=-4))
@@ -301,7 +302,12 @@ def main():
     upcoming = [dict(e) for e in upcoming]
     for e in active + upcoming:
         for k in ('txt', 'casa_txt'): e.pop(k, None)
-    out = dict(gerado=str(today), agora=now, ativos=active[:10], proximos=upcoming, entradas=sorted(ingress, key=lambda e: e['data'])[:10], fases=phases, lua=moon, semana=week, longos=longos, dica=dica, mes=mes, mes_txt=mt, leituras=leituras, mes_foco=foco)
+    # previsões por área e por momento do dia: hoje + 6 dias
+    def tempo(d, h):
+        u = dt.datetime(d.year, d.month, d.day) + dt.timedelta(hours=4 + h)
+        return a.Time.Make(u.year, u.month, u.day, u.hour, u.minute, 0)
+    prev = [V.dia(today + dt.timedelta(days=k), {k_: v[1] for k_, v in NATAL.items()}, elon, tempo, ws_house, SIG) for k in range(7)]
+    out = dict(gerado=str(today), agora=now, ativos=active[:10], proximos=upcoming, entradas=sorted(ingress, key=lambda e: e['data'])[:10], fases=phases, lua=moon, semana=week, longos=longos, dica=dica, mes=mes, mes_txt=mt, leituras=leituras, prev=prev, mes_foco=foco)
     js = '/*TR-INICIO*/const TR=' + json.dumps(out, ensure_ascii=False) + ';/*TR-FIM*/'
     p = HERE / 'index.html'; h = p.read_text(encoding='utf-8')
     i, j = h.index('/*TR-INICIO*/'), h.index('/*TR-FIM*/') + len('/*TR-FIM*/')
