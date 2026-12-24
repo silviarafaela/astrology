@@ -1,0 +1,71 @@
+name: Atualizar o céu do dia
+
+on:
+  schedule:
+    - cron: "40 11 * * *"   # 11:40 UTC = 7h40 (UTC−4), todo dia
+  workflow_dispatch:         # botão "Run workflow", para rodar quando quiser
+    inputs:
+      lembrete:
+        description: "Enviar também o lembrete ao celular (teste)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]         # também publica quando você edita um arquivo
+
+permissions:
+  contents: write            # salvar o index.html atualizado
+  pages: write               # publicar o site
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    # O GitHub Pages grátis só funciona em repositório público.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar as bibliotecas
+        run: pip install -r requirements.txt
+      - name: Calcular os trânsitos e a dica do dia
+        run: python transitos.py
+      - name: Escrever o texto da semana
+        run: python texto_semana.py
+      - name: Salvar o index.html atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Céu de $(TZ=America/Manaus date +%d/%m/%Y)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Separar os arquivos do site
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js icons fonts _site/
+      - uses: actions/configure-pages@v6
+        id: pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: publicar
+      - name: Enviar o lembrete (opcional)
+        if: ${{ github.event_name == 'schedule' || inputs.lembrete }}
+        env:
+          PUSH_CODIGO: ${{ secrets.PUSH_CODIGO }}
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: python notificar.py
