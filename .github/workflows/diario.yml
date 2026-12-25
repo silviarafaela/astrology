@@ -3,6 +3,10 @@ name: Atualizar o céu do dia
 on:
   schedule:
     - cron: "40 11 * * *"   # 11:40 UTC = 7h40 (UTC−4), todo dia
+    # Reservas: às vezes o GitHub atrasa ou pula um horário. Se o dia já foi feito, elas não fazem nada.
+    - cron: "17 12 * * *"   # 8h17
+    - cron: "23 13 * * *"   # 9h23
+    - cron: "47 15 * * *"   # 11h47
   workflow_dispatch:         # botão "Run workflow", para rodar quando quiser
     inputs:
       lembrete:
@@ -13,6 +17,7 @@ on:
     branches: [main]         # também publica quando você edita um arquivo
 
 permissions:
+  actions: read              # ver se a atualização de hoje já rodou
   contents: write            # salvar o index.html atualizado
   pages: write               # publicar o site
   id-token: write
@@ -22,9 +27,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  atualizar:
-    # O GitHub Pages grátis só funciona em repositório público.
+  checar:
     if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      fazer: ${{ steps.ver.outputs.fazer }}
+    steps:
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          feitas=0
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            feitas=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/diario.yml/runs" \
+              -f event=schedule -f status=success -f created=">=$(date -u +%F)" --jq .total_count)
+          fi
+          echo "Atualizações agendadas já feitas hoje: $feitas"
+          if [ "$feitas" = "0" ]; then echo "fazer=sim" >> "$GITHUB_OUTPUT"; else echo "fazer=nao" >> "$GITHUB_OUTPUT"; fi
+
+  atualizar:
+    needs: checar
+    # O GitHub Pages grátis só funciona em repositório público.
+    if: ${{ needs.checar.outputs.fazer == 'sim' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
