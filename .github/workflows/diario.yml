@@ -2,11 +2,14 @@ name: Atualizar o céu do dia
 
 on:
   schedule:
-    - cron: "40 11 * * *"   # 11:40 UTC = 7h40 (UTC−4), todo dia
-    # Reservas: às vezes o GitHub atrasa ou pula um horário. Se o dia já foi feito, elas não fazem nada.
-    - cron: "17 12 * * *"   # 8h17
+    # O GitHub costuma atrasar estes horários em várias horas. Por isso começam de madrugada,
+    # e os que sobram não fazem nada (veja "checar"). Horários em UTC; em Boa Vista são 4 horas a menos.
+    - cron: "17 4 * * *"    # 0h17
+    - cron: "43 5 * * *"    # 1h43
+    - cron: "11 7 * * *"    # 3h11
+    - cron: "29 9 * * *"    # 5h29
+    - cron: "40 11 * * *"   # 7h40
     - cron: "23 13 * * *"   # 9h23
-    - cron: "47 15 * * *"   # 11h47
   workflow_dispatch:         # botão "Run workflow", para rodar quando quiser
     inputs:
       lembrete:
@@ -33,18 +36,25 @@ jobs:
     timeout-minutes: 5
     outputs:
       fazer: ${{ steps.ver.outputs.fazer }}
+      lembrar: ${{ steps.ver.outputs.lembrar }}
     steps:
       - id: ver
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          feitas=0
+          # Atualiza uma vez de madrugada e uma vez depois das 7h (hora de Boa Vista).
+          # O lembrete só sai na segunda, para não tocar o celular de madrugada.
+          fazer=sim; lembrar=nao
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            hoje=$(TZ=America/Manaus date +%F); hora=$(TZ=America/Manaus date +%-H)
+            if [ "$hora" -ge 7 ]; then desde="${hoje}T11:00:00Z"; lembrar=sim; else desde="${hoje}T04:00:00Z"; fi
             feitas=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/diario.yml/runs" \
-              -f event=schedule -f status=success -f created=">=$(date -u +%F)" --jq .total_count)
+              -f event=schedule -f status=success -f created=">=$desde" --jq .total_count)
+            if [ "$feitas" != "0" ]; then fazer=nao; lembrar=nao; fi
+            echo "Já feitas desde $desde: $feitas"
           fi
-          echo "Atualizações agendadas já feitas hoje: $feitas"
-          if [ "$feitas" = "0" ]; then echo "fazer=sim" >> "$GITHUB_OUTPUT"; else echo "fazer=nao" >> "$GITHUB_OUTPUT"; fi
+          echo "fazer=$fazer" >> "$GITHUB_OUTPUT"
+          echo "lembrar=$lembrar" >> "$GITHUB_OUTPUT"
 
   atualizar:
     needs: checar
@@ -89,7 +99,7 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: publicar
       - name: Enviar o lembrete (opcional)
-        if: ${{ github.event_name == 'schedule' || inputs.lembrete }}
+        if: ${{ needs.checar.outputs.lembrar == 'sim' || inputs.lembrete }}
         env:
           PUSH_CODIGO: ${{ secrets.PUSH_CODIGO }}
           SITE: ${{ steps.pages.outputs.base_url }}

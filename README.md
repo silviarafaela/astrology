@@ -14,7 +14,7 @@ Um horóscopo diário pessoal que funciona como app de celular. Tudo é grátis 
 | `notificar.py` | Envia o lembrete diário, se você ligar |
 | `manifest.webmanifest`, `icons/` | Nome, cores e ícone do app instalado |
 | `sw.js` | Faz o app abrir sem internet |
-| `.github/workflows/diario.yml` | O "robô" que atualiza tudo às 7h40 (UTC−4) |
+| `.github/workflows/diario.yml` | O "robô" que atualiza tudo toda manhã (o GitHub pode atrasar) |
 
 ## O site
 
